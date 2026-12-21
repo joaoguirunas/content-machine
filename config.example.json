@@ -1,0 +1,10 @@
+{
+  "versao_esquema": 1,
+  "marca": {"nome": "<SUA_MARCA>", "handle": "<SEU_HANDLE>", "apresentador": "<NOME>", "idioma": "pt-BR"},
+  "painel": {"porta": 8767, "modo_teste": false, "somente_leitura": true},
+  "tts": {"provider": "elevenlabs", "voice_id": "<SEU_VOICE_ID>", "nome": "<NOME_DA_VOZ>", "model_id": "eleven_v4", "prefixo": ""},
+  "avatar": {"provider": "heygen", "look_id": "<SEU_LOOK_ID>", "resolucao": "1920x1080"},
+  "canais": {"reels": ["Instagram"], "carrosseis": ["Instagram"], "linkedin": []},
+  "sessoes": {"site": ""},
+  "caminhos": {"memoria_dir": ""}
+}

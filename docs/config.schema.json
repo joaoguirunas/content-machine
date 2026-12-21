@@ -1,0 +1,49 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Content Machine config.json",
+  "description": "Configuração única do painel. Sem segredos (chaves de API entram por conectores MCP). config.json (real) fica fora do Git; config.example.json é o modelo público.",
+  "type": "object",
+  "required": ["marca", "painel", "tts", "avatar", "canais"],
+  "properties": {
+    "versao_esquema": {"type": "integer", "const": 1},
+    "marca": {
+      "type": "object", "required": ["nome", "handle"],
+      "properties": {
+        "nome": {"type": "string", "minLength": 1},
+        "handle": {"type": "string", "minLength": 1, "description": "Ex.: @minhamarca"},
+        "apresentador": {"type": "string"},
+        "idioma": {"type": "string", "default": "pt-BR"}
+      }
+    },
+    "painel": {
+      "type": "object", "required": ["porta"],
+      "properties": {
+        "porta": {"type": "integer", "minimum": 1, "maximum": 65535, "description": "A variável KANBAN_PORTA vence."},
+        "modo_teste": {"type": "boolean", "default": false, "description": "Marca a instância como de teste (substitui o prefixo [TESTE] por porta)."},
+        "somente_leitura": {"type": "boolean", "default": false, "description": "Não migra, não reconcilia, não cancela órfãos, não move pasta, sem fila; POSTs respondem 403. PAINEL_SOMENTE_LEITURA=1 também liga."}
+      }
+    },
+    "tts": {
+      "type": "object", "required": ["voice_id", "model_id"],
+      "properties": {
+        "provider": {"type": "string"}, "voice_id": {"type": "string", "minLength": 1}, "nome": {"type": "string"},
+        "model_id": {"type": "string", "minLength": 1}, "prefixo": {"type": "string"}
+      }
+    },
+    "avatar": {
+      "type": "object", "required": ["look_id"],
+      "properties": {"provider": {"type": "string"}, "look_id": {"type": "string", "minLength": 1}, "resolucao": {"type": "string"}}
+    },
+    "canais": {
+      "type": "object", "required": ["reels", "carrosseis", "linkedin"],
+      "description": "Canais de automação por esteira.",
+      "properties": {
+        "reels": {"type": "array", "items": {"type": "string"}},
+        "carrosseis": {"type": "array", "items": {"type": "string"}},
+        "linkedin": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "sessoes": {"type": "object", "properties": {"site": {"type": "string", "description": "Opcional: sessão interna que gera a página do post."}}},
+    "caminhos": {"type": "object", "properties": {"memoria_dir": {"type": "string", "description": "Opcional: pasta extra de notas de planejamento. Vazio desliga."}}}
+  }
+}

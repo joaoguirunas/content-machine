@@ -1,0 +1,10 @@
+.claude
+.gitignore
+CLAUDE.md
+LICENSE
+NOTICE
+README.md
+brand
+calendario
+config.example.json
+docs

@@ -1,0 +1,51 @@
+# Midia nunca vai para o Git
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.heic
+*.psd
+*.mp4
+*.mov
+*.m4v
+*.mkv
+*.webm
+*.mp3
+*.wav
+*.m4a
+*.aac
+*.zip
+*.pt
+*.bin
+*.onnx
+# Renders e temporarios
+**/lib/three/
+**/tmp/
+*.log
+*.pid
+*.bak*
+# Config e segredos do usuario
+config.json
+config.yaml
+.env
+.env.*
+!.env.example
+.mcp.json
+*.pem
+*.key
+*credentials*
+*secret*
+.claude/settings.local.json
+**/agent-memory/
+data/
+media/
+workspace/
+# Dados gerados pelo painel
+calendario/Reels/content-machine/dados/
+# macOS / sincronizadores
+.DS_Store
+Icon?
+.team-os/
+__pycache__/
+*.pyc

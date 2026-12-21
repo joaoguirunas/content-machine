@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "content-machine", "runtimeExecutable": "python3", "runtimeArgs": ["calendario/Reels/content-machine/servidor.py"], "port": 8767 }
+  ]
+}

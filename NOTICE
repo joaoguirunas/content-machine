@@ -1,0 +1,11 @@
+Content Machine
+Copyright 2026 Os autores do Content Machine
+
+Este produto inclui software desenvolvido pelos autores do Content Machine,
+licenciado sob a Apache License 2.0.
+
+Terceiros:
+- O painel e os scripts usam apenas a biblioteca padrao do Python.
+- brand/default/ referencia a fonte Inter (SIL Open Font License 1.1); veja brand/default/LICENSE-FONTES.md.
+- Nomes de produtos e servicos citados (Claude, ElevenLabs, HeyGen, mLabs, Instagram, TikTok, YouTube, LinkedIn)
+  pertencem aos respectivos donos; este projeto nao e afiliado a eles.

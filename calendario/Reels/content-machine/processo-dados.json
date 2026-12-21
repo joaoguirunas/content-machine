@@ -1,0 +1,958 @@
+{
+ "ATUALIZADO": "exemplo",
+ "FORMATOS": {
+  "reels": {
+   "rotulo": "Reel",
+   "titulo": "Reel",
+   "esteira": "reels",
+   "lead": "Do roteiro à publicação: 12 etapas, 3 portões do autor e um teste de gancho no Instagram antes de TikTok e Shorts. Todo vídeo nasce com 3 variações de gancho.",
+   "regra3": {
+    "titulo": "1 card, 3 ganchos, 1 vencedor",
+    "texto": "Todo vídeo nasce com 3 variações de gancho: o mesmo corpo, gravado uma vez, e só a abertura muda (gerada 3 vezes). As 3 variações andam juntas no mesmo card, do Roteiro ao Reel de Teste. No teste, as 3 são postadas; a vencedora é promovida e as outras vão para Reprovados.",
+    "passos": [
+     "Roteiro: 1 corpo e 3 ganchos",
+     "Áudio, Vídeo, Edição e Capa: corpo 1 vez, 3 aberturas",
+     "Reel de Teste: 3 postadas",
+     "Promovidos: 1 vencedora",
+     "Reprovados: as outras 2"
+    ]
+   },
+   "canais": "Instagram (teste), depois TikTok, Instagram (feed) e YouTube Shorts",
+   "lanes": [
+    {
+     "titulo": "Produção",
+     "etapas": [
+      "roteiro",
+      "audio",
+      "video",
+      "edicao",
+      "capa"
+     ]
+    },
+    {
+     "titulo": "Aprovação e preparação",
+     "etapas": [
+      "aprovacao",
+      "conteudo",
+      "automacao"
+     ]
+    },
+    {
+     "titulo": "Teste e promoção",
+     "etapas": [
+      "teste_ig"
+     ],
+     "ramos": [
+      {
+       "rotulo": "Skip acima de 75% ou reprovado pelo autor",
+       "etapas": [
+        "reprovado"
+       ],
+       "fim": true
+      },
+      {
+       "rotulo": "Vencedor, promovido pelo autor",
+       "etapas": [
+        "promovido",
+        "publicado"
+       ]
+      }
+     ]
+    }
+   ],
+   "auxiliar": {
+    "col": "arquivado",
+    "nome": "Arquivados",
+    "texto": "Coluna auxiliar fora do fluxo: só se entra e se sai à mão."
+   },
+   "kpis": [
+    {
+     "rotulo": "Em produção",
+     "etapas": [
+      "roteiro",
+      "audio",
+      "video",
+      "edicao",
+      "capa"
+     ]
+    },
+    {
+     "rotulo": "Aguardando você",
+     "etapas": [
+      "aprovacao"
+     ]
+    },
+    {
+     "rotulo": "Em preparação",
+     "etapas": [
+      "conteudo",
+      "automacao"
+     ]
+    },
+    {
+     "rotulo": "Em teste",
+     "etapas": [
+      "teste_ig"
+     ]
+    },
+    {
+     "rotulo": "Promovidos",
+     "etapas": [
+      "promovido"
+     ]
+    },
+    {
+     "rotulo": "Publicados",
+     "etapas": [
+      "publicado"
+     ]
+    }
+   ],
+   "etapas": [
+    {
+     "col": "roteiro",
+     "nome": "Roteiro",
+     "aprova_tipo": "autor",
+     "objetivo": "Transformar a ideia da pauta em um roteiro que dá para gravar sem reescrever.",
+     "entra": "Ideia da pauta: tema, gancho e palavra de DM.",
+     "sai": "roteiro.md com o corpo único e 3 variações de gancho (só a abertura muda), cada uma com fala, texto de tela, legenda e palavra de DM.",
+     "quem": "Agente de roteiro (squad de conteúdo).",
+     "ferramenta": "Claude, com as skills de roteiro e de copy.",
+     "criterio": "As 3 variações de gancho existem, com o mesmo corpo. Gancho, fala, texto de tela e palavra de DM contam a mesma coisa em cada uma. Existe a seção Legenda. Nenhum item [confirmar] aberto. Claims com fonte.",
+     "aprova": "{nome} aprova pelo botão ou arrastando o card para Áudio.",
+     "custo": "Sem custo direto. Risco: claim sem fonte ou preço desatualizado.",
+     "tempo": "15 a 40 min por roteiro.",
+     "devolve": "Devolve com nota no card; o agente reescreve e o card continua em Roteiro.",
+     "ilu": {
+      "i": "idea",
+      "il": "Ideia da pauta",
+      "core": "doc",
+      "o": "doc",
+      "ol": "roteiro.md",
+      "centro": "Agente de roteiro"
+     }
+    },
+    {
+     "col": "audio",
+     "nome": "Áudio",
+     "aprova_tipo": "autor",
+     "objetivo": "Gerar a narração na voz configurada, frase por frase, sem erro de pronúncia.",
+     "entra": "Roteiro aprovado (narração limpa, com as marcas de voz): corpo e 3 aberturas.",
+     "sai": "Áudio do corpo (gravado uma vez) e 3 áudios de abertura, um por gancho (audio-autor.mp3 e as aberturas).",
+     "quem": "Agente de áudio.",
+     "ferramenta": "ElevenLabs, com a voz definida na configuração do painel.",
+     "criterio": "Corpo gerado uma vez e as 3 aberturas geradas. Pronúncia conferida, duração coerente com cada gancho.",
+     "aprova": "{nome} ouve e aprova ao arrastar o card para Vídeo.",
+     "custo": "Alguns takes de voz por Reel (créditos do provedor). Erro de pronúncia regera só a frase.",
+     "tempo": "10 a 20 min.",
+     "devolve": "Arrasta para trás com nota; só as frases marcadas são regeradas.",
+     "ilu": {
+      "i": "doc",
+      "il": "Roteiro aprovado",
+      "core": "wave",
+      "o": "mic",
+      "ol": "audio-autor.mp3",
+      "centro": "ElevenLabs"
+     }
+    },
+    {
+     "col": "video",
+     "nome": "Vídeo",
+     "aprova_tipo": "auto",
+     "objetivo": "Dar rosto à narração: o avatar fala o áudio aprovado.",
+     "entra": "Áudio do corpo, as 3 aberturas e o look do avatar definido na configuração.",
+     "sai": "Vídeo do avatar: corpo gerado uma vez e 3 aberturas (heygen.mp4), 16:9 em 1080p.",
+     "quem": "Agente de vídeo.",
+     "ferramenta": "HeyGen (avatar do próprio autor).",
+     "criterio": "Corpo e as 3 aberturas existem, duração igual à do áudio, look correto, sem corte no meio da fala.",
+     "aprova": "Sem aprovação própria: segue o áudio aprovado.",
+     "custo": "Créditos do provedor de avatar por Reel. Risco: look errado ou render que falha.",
+     "tempo": "10 a 30 min de render.",
+     "devolve": "O job é refeito; look errado volta para Vídeo.",
+     "ilu": {
+      "i": "mic",
+      "il": "Áudio aprovado",
+      "core": "film",
+      "o": "film",
+      "ol": "heygen.mp4",
+      "centro": "HeyGen"
+     }
+    },
+    {
+     "col": "edicao",
+     "nome": "Edição",
+     "aprova_tipo": "auto",
+     "objetivo": "Montar o Reel final: autor em cena desde o primeiro quadro, título-gancho grande, música sob a voz.",
+     "entra": "Vídeo do corpo, as 3 aberturas, áudio e o texto de tela de cada gancho.",
+     "sai": "3 versões de final.mp4 vertical (9:16), iguais no corpo e diferentes só na abertura.",
+     "quem": "Agente de edição.",
+     "ferramenta": "ffmpeg e o motor de edição do projeto.",
+     "criterio": "As 3 versões montadas. Abertura com o autor (nunca foto nem gráfico em tela cheia), título-gancho legível, música abaixo da voz, sem capa no primeiro quadro.",
+     "aprova": "Sem aprovação própria: {nome} vê a peça final na etapa Aprovação.",
+     "custo": "Tempo de render. Risco: reedição quando a peça é devolvida.",
+     "tempo": "20 a 60 min.",
+     "devolve": "Devolvido da Aprovação com nota; o agente reedita.",
+     "ilu": {
+      "i": "film",
+      "il": "Vídeo do avatar",
+      "core": "timeline",
+      "o": "film",
+      "ol": "final.mp4",
+      "centro": "ffmpeg + motor"
+     }
+    },
+    {
+     "col": "capa",
+     "nome": "Capa",
+     "aprova_tipo": "autor",
+     "objetivo": "Criar a capa no padrão visual da marca.",
+     "entra": "As 3 versões finais e o padrão de capa do design system.",
+     "sai": "Capa de cada variação (capa.png), com no mínimo 3 opções para escolher.",
+     "quem": "Agente de capa (design).",
+     "ferramenta": "Geração de imagem e template de capa do design system.",
+     "criterio": "Segue o padrão de capa, só o raio como logo, legível no grid do perfil, sem texto sobre foto sem gradiente.",
+     "aprova": "{nome} escolhe a letra da capa.",
+     "custo": "Gerações de imagem pré-autorizadas. Risco: capa fora do padrão.",
+     "tempo": "10 a 20 min.",
+     "devolve": "Pede novas variações com nota.",
+     "ilu": {
+      "i": "film",
+      "il": "Vídeo final",
+      "core": "frame",
+      "o": "image",
+      "ol": "capa.png",
+      "centro": "Template de capa"
+     }
+    },
+    {
+     "col": "aprovacao",
+     "nome": "Aprovação",
+     "aprova_tipo": "autor",
+     "objetivo": "Único portão humano antes de site e automação: conferir vídeo final, capa e legenda.",
+     "entra": "Card com áudio, as 3 versões do vídeo final, capa, legenda e roteiro aprovado.",
+     "sai": "aprovacao-final.json, com as 3 variações aprovadas.",
+     "quem": "{nome}, pelo painel.",
+     "ferramenta": "Painel (checklist de aprovação).",
+     "criterio": "Checklist completo: as 3 versões do vídeo final, capa escolhida, legenda ok e rótulo de IA marcado.",
+     "aprova": "Só {nome}: arrasta para Conteúdo Site, ou devolve com nota.",
+     "custo": "Sem custo. Risco: aprovar sem o checklist completo.",
+     "tempo": "5 a 10 min.",
+     "devolve": "Devolver com nota leva o card de volta a Áudio, Vídeo, Edição ou Capa.",
+     "ilu": {
+      "i": "image",
+      "il": "Vídeo final + capa",
+      "core": "gate",
+      "o": "shield",
+      "ol": "aprovado",
+      "centro": "Você"
+     }
+    },
+    {
+     "col": "conteudo",
+     "nome": "Conteúdo Site",
+     "aprova_tipo": "auto",
+     "objetivo": "Publicar a página do passo a passo que a palavra de DM entrega.",
+     "entra": "Reel aprovado e o roteiro.",
+     "sai": "Página no ar e site.json com a URL.",
+     "quem": "Agente de conteúdo.",
+     "ferramenta": "Site do projeto e checagem HTTP.",
+     "criterio": "A URL responde 200. Claims e preços revalidados no dia.",
+     "aprova": "Sem aprovação própria: avança sozinho quando a URL responde.",
+     "custo": "Sem custo. Risco: claim ou preço desatualizado na página.",
+     "tempo": "15 a 45 min.",
+     "devolve": "O job é reaberto; o card fica em Conteúdo Site até a URL responder.",
+     "ilu": {
+      "i": "shield",
+      "il": "Reel aprovado",
+      "core": "globe",
+      "o": "globe",
+      "ol": "página no ar",
+      "centro": "Site"
+     }
+    },
+    {
+     "col": "automacao",
+     "nome": "Automação",
+     "aprova_tipo": "auto",
+     "objetivo": "Deixar o fluxo de DM da palavra do comenta X ativo e testado antes do teste.",
+     "entra": "Página no ar, palavra de DM e o material de DM.",
+     "sai": "automacao.json com o fluxo ativo.",
+     "quem": "Agente de automação.",
+     "ferramenta": "mLabs (fluxos de DM por palavra-chave), via MCP.",
+     "criterio": "Palavra do fluxo igual à da legenda, fluxo ativo, testado com conta de teste e com primeiro comentário automático.",
+     "aprova": "Sem aprovação própria: avança quando o fluxo está ativo e o card tem a aprovação do autor.",
+     "custo": "Sem custo direto. Risco: palavra diferente da legenda ou fluxo inativo.",
+     "tempo": "10 a 30 min.",
+     "devolve": "O job é refeito; nada sai antes de o fluxo estar ativo.",
+     "ilu": {
+      "i": "globe",
+      "il": "Página no ar",
+      "core": "flow",
+      "o": "chat",
+      "ol": "fluxo de DM ativo",
+      "centro": "mLabs"
+     }
+    },
+    {
+     "col": "teste_ig",
+     "nome": "Reel de Teste",
+     "aprova_tipo": "autor",
+     "objetivo": "Validar o gancho só no Instagram antes de gastar os outros canais.",
+     "entra": "Automação ativa e aprovação do autor, com as 3 variações.",
+     "sai": "As 3 variações postadas como reel de teste no Instagram e, 2 a 4 h depois, teste-ig.json com skip, tempo assistido, save e veredicto de cada uma.",
+     "quem": "Agente de agendamento (posta o teste) e leitura de métricas.",
+     "ferramenta": "mLabs (reel de teste nativo) e métricas do Instagram.",
+     "criterio": "Skip abaixo de 60% vence. De 60 a 70% está vivo e decide o save. Acima de 75% está morto. De 70 a 75% a decisão é do autor.",
+     "aprova": "{nome} lê o veredicto das 3, promove a vencedora e as outras viram Reprovados.",
+     "custo": "Sem custo. Risco: ler cedo demais. A faixa de 70 a 75% não está no protocolo.",
+     "tempo": "2 a 4 h de coleta.",
+     "devolve": "Reprovado por arrasto pode voltar para Reel de Teste ou Roteiro.",
+     "ilu": {
+      "i": "chat",
+      "il": "Fluxo de DM ativo",
+      "core": "gauge",
+      "o": "flask",
+      "ol": "skip e veredicto",
+      "centro": "Instagram"
+     }
+    },
+    {
+     "col": "reprovado",
+     "nome": "Reprovados",
+     "aprova_tipo": "na",
+     "objetivo": "Guardar o gancho que não funcionou, com o motivo.",
+     "entra": "Variação que perdeu o teste (skip acima de 75% ou não escolhida) ou reprovação do autor.",
+     "sai": "Nada publicado; o card fica parado com a leitura do teste.",
+     "quem": "{nome}, ou o painel quando o veredicto é morto.",
+     "ferramenta": "Painel.",
+     "criterio": "Veredicto registrado em teste-ig.json.",
+     "aprova": "Não se aplica.",
+     "custo": "Sem custo. Risco: descartar um gancho bom por leitura cedo demais.",
+     "tempo": "Imediato.",
+     "devolve": "Arrasta de volta para Reel de Teste ou Roteiro com um gancho novo.",
+     "ilu": {
+      "i": "flask",
+      "il": "Gancho morto",
+      "core": "cross",
+      "o": "x",
+      "ol": "fim da linha",
+      "centro": "Painel"
+     }
+    },
+    {
+     "col": "promovido",
+     "nome": "Promovidos",
+     "aprova_tipo": "autor",
+     "objetivo": "Levar o vencedor para TikTok, Instagram (feed) e YouTube Shorts.",
+     "entra": "Variação vencedora do Reel de Teste.",
+     "sai": "promocao.json e job-agendamento.json, com os 3 canais.",
+     "quem": "{nome} (botão Promover) e o agente de agendamento.",
+     "ferramenta": "mLabs, nos 3 canais.",
+     "criterio": "Veredicto de vencedor (morto é recusado; não vencedor pede confirmação). Rótulo de IA em todos os canais.",
+     "aprova": "Só {nome}, pelo botão Promover.",
+     "custo": "Sem custo. Risco: promover sem veredicto de vencedor.",
+     "tempo": "Minutos para promover; a publicação segue a agenda.",
+     "devolve": "Se o card voltar, promocao.json vira desfeito.",
+     "ilu": {
+      "i": "flask",
+      "il": "Vencedor",
+      "core": "fork",
+      "o": "trend",
+      "ol": "3 canais",
+      "centro": "mLabs"
+     }
+    },
+    {
+     "col": "publicado",
+     "nome": "Publicados",
+     "aprova_tipo": "na",
+     "objetivo": "Registrar o Reel que já está no ar.",
+     "entra": "Reel publicado nos canais.",
+     "sai": "publicado.json com canal, id e URL.",
+     "quem": "Painel e rotina diária.",
+     "ferramenta": "Rotina de publicação (grava publicado.json).",
+     "criterio": "publicado.json gravado.",
+     "aprova": "Não se aplica.",
+     "custo": "Sem custo. Risco: data e link imprecisos no histórico.",
+     "tempo": "Até 1 dia.",
+     "devolve": "Marcar como publicado à mão pede confirmação.",
+     "ilu": {
+      "i": "trend",
+      "il": "Reel nos canais",
+      "core": "check",
+      "o": "check",
+      "ol": "publicado.json",
+      "centro": "Rotina diária"
+     }
+    }
+   ],
+   "gates": [
+    "Áudio, vídeo final, capa, legenda e roteiro aprovado (aprovação do autor, etapa 6)",
+    "Página de destino no ar (HTTP 200)",
+    "Fluxo de DM ativo e testado, antes do teste",
+    "Palavra do comenta X igual à do fluxo de DM",
+    "Rótulo de IA na publicação",
+    "Teste só no Instagram lido, com veredicto de vencedor",
+    "Promoção registrada nos 3 canais: TikTok, Instagram (feed) e Shorts"
+   ],
+   "regras_titulo": "Como ler o Reel de Teste",
+   "regras_sub": "O painel lê 2 a 4 horas depois da postagem. A decisão de promover é sempre do autor.",
+   "regras": [
+    {
+     "faixa": "Skip abaixo de 60%",
+     "veredicto": "Vencedor",
+     "acao": "Pode promover."
+    },
+    {
+     "faixa": "Skip de 60% a 70%",
+     "veredicto": "Vivo",
+     "acao": "Decide o save: com save alto, promove; senão, espera."
+    },
+    {
+     "faixa": "Skip de 70% a 75%",
+     "veredicto": "Sem regra",
+     "acao": "O protocolo não cobre. Decisão do autor."
+    },
+    {
+     "faixa": "Skip acima de 75%",
+     "veredicto": "Morto",
+     "acao": "Vai sozinho para Reprovados."
+    }
+   ],
+   "conferencia": [
+    "aprovacao",
+    "automacao",
+    "teste_ig",
+    "promovido"
+   ]
+  },
+  "carrosseis": {
+   "rotulo": "Carrossel",
+   "titulo": "Carrossel",
+   "esteira": "carrosseis",
+   "lead": "Esteira própria do carrossel: 8 etapas, sem página de site (o CTA é salvar) e com agendamento no mLabs.",
+   "canais": "Instagram",
+   "lanes": [
+    {
+     "titulo": "Produção",
+     "etapas": [
+      "roteiro",
+      "imagens",
+      "edicao",
+      "finalizacao",
+      "finalizado"
+     ]
+    },
+    {
+     "titulo": "Publicação",
+     "etapas": [
+      "automacao",
+      "agendado",
+      "publicado"
+     ]
+    }
+   ],
+   "auxiliar": {
+    "col": "arquivado",
+    "nome": "Arquivados",
+    "texto": "Coluna auxiliar fora do fluxo."
+   },
+   "kpis": [
+    {
+     "rotulo": "Em produção",
+     "etapas": [
+      "roteiro",
+      "imagens",
+      "edicao",
+      "finalizacao"
+     ]
+    },
+    {
+     "rotulo": "Aguardando você",
+     "etapas": [
+      "finalizado"
+     ]
+    },
+    {
+     "rotulo": "Em publicação",
+     "etapas": [
+      "automacao",
+      "agendado"
+     ]
+    },
+    {
+     "rotulo": "Publicados",
+     "etapas": [
+      "publicado"
+     ]
+    }
+   ],
+   "etapas": [
+    {
+     "col": "roteiro",
+     "nome": "Roteiro",
+     "aprova_tipo": "autor",
+     "objetivo": "Escrever a história do carrossel e os cartões copiáveis.",
+     "entra": "Ideia da pauta, de preferência no mesmo tema de um Reel.",
+     "sai": "roteiro.md: história de 110 a 120 palavras fora dos cartões, com 3 ganchos testados.",
+     "quem": "Agente de roteiro.",
+     "ferramenta": "Claude, com as skills de roteiro e copy.",
+     "criterio": "Só fato com fonte. Cartões com no máximo 45 palavras. Gancho escolhido.",
+     "aprova": "{nome} aprova o roteiro.",
+     "custo": "Sem custo. Risco: claim sem fonte.",
+     "tempo": "20 a 40 min.",
+     "devolve": "Nota no card; o agente reescreve.",
+     "ilu": {
+      "i": "idea",
+      "il": "Ideia da pauta",
+      "core": "doc",
+      "o": "doc",
+      "ol": "roteiro.md",
+      "centro": "Agente de roteiro"
+     }
+    },
+    {
+     "col": "imagens",
+     "nome": "Criação de imagens",
+     "aprova_tipo": "auto",
+     "objetivo": "Gerar as imagens e as cenas de cada slide.",
+     "entra": "Roteiro aprovado e o padrão visual do carrossel.",
+     "sai": "cenas.json e as imagens dos slides (imagem-NN.png).",
+     "quem": "Agente de imagens.",
+     "ferramenta": "Geração de imagem e Stitch (design).",
+     "criterio": "cenas.json existe e todas as imagens foram geradas. Sem foto do autor.",
+     "aprova": "Sem aprovação própria.",
+     "custo": "Gerações de imagem. Risco: slide vazio ou fora do padrão.",
+     "tempo": "15 a 30 min.",
+     "devolve": "O job é refeito.",
+     "ilu": {
+      "i": "doc",
+      "il": "Roteiro aprovado",
+      "core": "grid",
+      "o": "image",
+      "ol": "imagem-NN.png",
+      "centro": "Geração de imagem"
+     }
+    },
+    {
+     "col": "edicao",
+     "nome": "Produção",
+     "aprova_tipo": "auto",
+     "objetivo": "Renderizar os slides com a tipografia e o layout do padrão.",
+     "entra": "Imagens, cenas e o texto dos cartões.",
+     "sai": "slide-NN.png, carrossel-folha.jpg e alt-text.txt.",
+     "quem": "Agente de edição.",
+     "ferramenta": "Motor de render de carrossel do projeto.",
+     "criterio": "Folha de conferência e texto alternativo existem. Azul uma vez por slide.",
+     "aprova": "Sem aprovação própria.",
+     "custo": "Tempo de render. Risco: texto cortado.",
+     "tempo": "10 a 20 min.",
+     "devolve": "O job é refeito.",
+     "ilu": {
+      "i": "image",
+      "il": "Imagens",
+      "core": "stack",
+      "o": "layers",
+      "ol": "slides",
+      "centro": "Render"
+     }
+    },
+    {
+     "col": "finalizacao",
+     "nome": "Finalização",
+     "aprova_tipo": "auto",
+     "objetivo": "Montar o pacote de postagem e conferir a peça.",
+     "entra": "Slides renderizados.",
+     "sai": "pacote-postagem.txt (legenda, hashtags, texto alternativo).",
+     "quem": "Agente de finalização.",
+     "ferramenta": "Claude e a conferência do painel.",
+     "criterio": "Pacote existe e a legenda tem a palavra de DM.",
+     "aprova": "Sem aprovação própria.",
+     "custo": "Sem custo. Risco: legenda sem palavra de DM.",
+     "tempo": "5 a 15 min.",
+     "devolve": "O job é refeito.",
+     "ilu": {
+      "i": "layers",
+      "il": "Slides",
+      "core": "checklist",
+      "o": "list",
+      "ol": "pacote-postagem.txt",
+      "centro": "Conferência"
+     }
+    },
+    {
+     "col": "finalizado",
+     "nome": "Finalizado",
+     "aprova_tipo": "autor",
+     "objetivo": "Peça pronta, aguardando a conferência do autor antes de automação e agenda.",
+     "entra": "Pacote de postagem completo.",
+     "sai": "Peça conferida.",
+     "quem": "{nome}.",
+     "ferramenta": "Painel.",
+     "criterio": "Slides, legenda e texto alternativo conferidos.",
+     "aprova": "{nome} confere e segue o card.",
+     "custo": "Sem custo. Risco: seguir sem olhar os slides.",
+     "tempo": "5 min.",
+     "devolve": "Devolve com nota para Produção.",
+     "ilu": {
+      "i": "list",
+      "il": "Pacote pronto",
+      "core": "gate",
+      "o": "shield",
+      "ol": "peça conferida",
+      "centro": "Você"
+     }
+    },
+    {
+     "col": "automacao",
+     "nome": "Automação",
+     "aprova_tipo": "auto",
+     "objetivo": "Ativar o fluxo de DM da palavra do carrossel (só Instagram).",
+     "entra": "Peça conferida e a palavra de DM.",
+     "sai": "automacao.json com o fluxo ativo.",
+     "quem": "Agente de automação.",
+     "ferramenta": "mLabs (fluxo de DM), via MCP.",
+     "criterio": "Palavra igual à da legenda, fluxo ativo e testado.",
+     "aprova": "Sem aprovação própria.",
+     "custo": "Sem custo direto. Risco: palavra diferente.",
+     "tempo": "10 a 30 min.",
+     "devolve": "O job é refeito.",
+     "ilu": {
+      "i": "shield",
+      "il": "Peça conferida",
+      "core": "flow",
+      "o": "chat",
+      "ol": "fluxo ativo",
+      "centro": "mLabs"
+     }
+    },
+    {
+     "col": "agendado",
+     "nome": "Agendamento",
+     "aprova_tipo": "autor",
+     "objetivo": "Agendar a publicação do carrossel.",
+     "entra": "Automação ativa.",
+     "sai": "agendamento.json com data e hora.",
+     "quem": "Agente de agendamento, com o OK de {nome}.",
+     "ferramenta": "mLabs.",
+     "criterio": "Data e hora definidas e conferidas.",
+     "aprova": "Só {nome} autoriza agendar.",
+     "custo": "Sem custo. Risco: agendar no horário errado.",
+     "tempo": "5 min.",
+     "devolve": "Cancela o agendamento e volta o card.",
+     "ilu": {
+      "i": "chat",
+      "il": "Fluxo ativo",
+      "core": "calendar",
+      "o": "calendar",
+      "ol": "agendado",
+      "centro": "mLabs"
+     }
+    },
+    {
+     "col": "publicado",
+     "nome": "Publicado",
+     "aprova_tipo": "na",
+     "objetivo": "Registrar o carrossel que está no ar.",
+     "entra": "Carrossel publicado.",
+     "sai": "publicado.json.",
+     "quem": "Painel e rotina diária.",
+     "ferramenta": "Rotina de publicação.",
+     "criterio": "publicado.json gravado.",
+     "aprova": "Não se aplica.",
+     "custo": "Sem custo.",
+     "tempo": "Até 1 dia.",
+     "devolve": "Marcar como publicado pede confirmação.",
+     "ilu": {
+      "i": "calendar",
+      "il": "Agendado",
+      "core": "check",
+      "o": "check",
+      "ol": "publicado.json",
+      "centro": "Rotina diária"
+     }
+    }
+   ],
+   "gates": [
+    "Roteiro aprovado, com fonte para cada fato",
+    "Slides renderizados e texto alternativo escrito",
+    "Palavra de DM na legenda igual à do fluxo",
+    "Fluxo de DM ativo e testado",
+    "Agendamento autorizado pelo autor"
+   ],
+   "conferencia": []
+  },
+  "linkedin": {
+   "rotulo": "LinkedIn",
+   "titulo": "LinkedIn",
+   "esteira": "linkedin",
+   "lead": "Esteira manual do LinkedIn: 5 etapas, sem job automático e sem mLabs. Quem publica é você.",
+   "canais": "LinkedIn (manual)",
+   "lanes": [
+    {
+     "titulo": "Etapas manuais",
+     "etapas": [
+      "roteiro",
+      "imagens",
+      "finalizacao",
+      "agendado",
+      "publicado"
+     ]
+    }
+   ],
+   "auxiliar": null,
+   "kpis": [
+    {
+     "rotulo": "Em produção",
+     "etapas": [
+      "roteiro",
+      "imagens"
+     ]
+    },
+    {
+     "rotulo": "Aguardando você",
+     "etapas": [
+      "finalizacao"
+     ]
+    },
+    {
+     "rotulo": "Agendados",
+     "etapas": [
+      "agendado"
+     ]
+    },
+    {
+     "rotulo": "Publicados",
+     "etapas": [
+      "publicado"
+     ]
+    }
+   ],
+   "etapas": [
+    {
+     "col": "roteiro",
+     "nome": "Texto",
+     "aprova_tipo": "autor",
+     "objetivo": "Escrever o post do LinkedIn na voz do perfil.",
+     "entra": "Ideia da pauta e o brief do LinkedIn.",
+     "sai": "Texto do post, aprovado.",
+     "quem": "Agente de conteúdo do LinkedIn.",
+     "ferramenta": "Claude, com as skills de copy.",
+     "criterio": "Tom do perfil, sem hype, número em vez de adjetivo.",
+     "aprova": "{nome} aprova o texto.",
+     "custo": "Sem custo.",
+     "tempo": "20 a 40 min.",
+     "devolve": "Nota no card; o texto é reescrito.",
+     "ilu": {
+      "i": "idea",
+      "il": "Ideia e brief",
+      "core": "doc",
+      "o": "type",
+      "ol": "texto do post",
+      "centro": "Agente de conteúdo"
+     }
+    },
+    {
+     "col": "imagens",
+     "nome": "Arte",
+     "aprova_tipo": "na",
+     "objetivo": "Criar a arte ou o documento do post.",
+     "entra": "Texto aprovado.",
+     "sai": "Arte pronta.",
+     "quem": "Agente de design.",
+     "ferramenta": "Stitch ou geração de imagem.",
+     "criterio": "Arte no padrão visual.",
+     "aprova": "Etapa manual: sem job.",
+     "custo": "Gerações de imagem.",
+     "tempo": "15 a 30 min.",
+     "devolve": "Refaz a arte.",
+     "ilu": {
+      "i": "type",
+      "il": "Texto aprovado",
+      "core": "frame",
+      "o": "image",
+      "ol": "arte",
+      "centro": "Design"
+     }
+    },
+    {
+     "col": "finalizacao",
+     "nome": "Revisão final",
+     "aprova_tipo": "autor",
+     "objetivo": "Conferir texto e arte juntos antes de agendar.",
+     "entra": "Texto e arte.",
+     "sai": "Post conferido.",
+     "quem": "{nome}.",
+     "ferramenta": "Painel.",
+     "criterio": "Texto, arte e links conferidos.",
+     "aprova": "{nome} aprova.",
+     "custo": "Sem custo.",
+     "tempo": "5 min.",
+     "devolve": "Devolve com nota para Texto ou Arte.",
+     "ilu": {
+      "i": "image",
+      "il": "Texto e arte",
+      "core": "gate",
+      "o": "shield",
+      "ol": "post conferido",
+      "centro": "Você"
+     }
+    },
+    {
+     "col": "agendado",
+     "nome": "Agendamento",
+     "aprova_tipo": "na",
+     "objetivo": "Programar o post no LinkedIn.",
+     "entra": "Post conferido.",
+     "sai": "Post agendado.",
+     "quem": "{nome}, manualmente.",
+     "ferramenta": "LinkedIn (sem automação).",
+     "criterio": "Data e hora definidas.",
+     "aprova": "Etapa manual.",
+     "custo": "Sem custo.",
+     "tempo": "5 min.",
+     "devolve": "Cancela e volta.",
+     "ilu": {
+      "i": "shield",
+      "il": "Post conferido",
+      "core": "calendar",
+      "o": "calendar",
+      "ol": "agendado",
+      "centro": "LinkedIn"
+     }
+    },
+    {
+     "col": "publicado",
+     "nome": "Publicado",
+     "aprova_tipo": "na",
+     "objetivo": "Registrar o post que está no ar.",
+     "entra": "Post publicado.",
+     "sai": "Registro de publicação.",
+     "quem": "{nome}.",
+     "ferramenta": "LinkedIn.",
+     "criterio": "Post no ar.",
+     "aprova": "Não se aplica.",
+     "custo": "Sem custo.",
+     "tempo": "Até 1 dia.",
+     "devolve": "Marcar como publicado pede confirmação.",
+     "ilu": {
+      "i": "calendar",
+      "il": "Agendado",
+      "core": "check",
+      "o": "check",
+      "ol": "no ar",
+      "centro": "LinkedIn"
+     }
+    }
+   ],
+   "gates": [
+    "Texto aprovado",
+    "Arte no padrão visual",
+    "Revisão final de texto e arte",
+    "Publicação feita manualmente"
+   ],
+   "conferencia": []
+  }
+ },
+ "PENDENCIAS": {
+  "decisoes": [],
+  "tecnicas": []
+ },
+ "PLANEJAMENTO": {
+  "titulo": "Estratégia",
+  "lead": "O que será produzido, para quando, em que formato e canal, e em que etapa cada peça está.",
+  "escolha": "A pauta de calendário (Semana, Mês e Ideias) saiu da vista principal e ficou recolhida no fim desta aba. O calendário dos posts também está em Produção, modo Calendário.",
+  "formatos": {
+   "reels": {
+    "rotulo": "Reel",
+    "curto": "REEL",
+    "esteira": "reels",
+    "canal": "Instagram (teste) e, ao promover, TikTok, Instagram e Shorts",
+    "canal_curto": "Instagram (teste)",
+    "canal_etapas": {
+     "promovido": "TikTok, Instagram e Shorts",
+     "publicado": "TikTok, Instagram e Shorts",
+     "reprovado": "nenhum"
+    },
+    "pronto_a_partir": "conteudo",
+    "excluir": [
+     "reprovado",
+     "arquivado"
+    ]
+   },
+   "carrosseis": {
+    "rotulo": "Carrossel",
+    "curto": "CARR.",
+    "esteira": "carrosseis",
+    "canal": "Instagram",
+    "canal_curto": "Instagram",
+    "canal_etapas": {},
+    "pronto_a_partir": "finalizado",
+    "excluir": [
+     "arquivado"
+    ]
+   },
+   "linkedin": {
+    "rotulo": "LinkedIn",
+    "curto": "LINK.",
+    "esteira": "linkedin",
+    "canal": "LinkedIn (manual)",
+    "canal_curto": "LinkedIn",
+    "canal_etapas": {},
+    "pronto_a_partir": "agendado",
+    "excluir": [
+     "arquivado"
+    ]
+   }
+  },
+  "ideias": [
+   {
+    "tema": "Ideia de exemplo (fictícia)",
+    "formato": "Reel",
+    "nota": "Troque pelas suas ideias.",
+    "palavra": "EXEMPLO"
+   }
+  ],
+  "ideias_nota": "Ideias que ainda não viraram card entram aqui (tema, formato e nota). Elas viram card quando o post é criado na pauta."
+ },
+ "HISTORICO": {
+  "titulo": "Histórico (exemplo)",
+  "resumo": "Aqui entram lotes e testes antigos que você quer manter só para consulta.",
+  "gates": [],
+  "pares": [],
+  "bloqueios": {},
+  "regras": [],
+  "sessoes_20_12": {
+   "atualizado": "exemplo",
+   "itens": []
+  }
+ },
+ "ESTRATEGIA": {
+  "titulo": "Estratégia",
+  "lead": "Como {handle} escolhe temas, ganchos, horários e canais. Texto de exemplo: escreva a sua estratégia aqui.",
+  "atualizado": "exemplo",
+  "origens": [
+   "Exemplo fictício."
+  ],
+  "secoes": [
+   {
+    "id": "e-1",
+    "titulo": "Posicionamento e público",
+    "sub": "Quem é, para quem fala e o que promete.",
+    "tag": "exemplo",
+    "blocos": [
+     {
+      "tipo": "campos",
+      "itens": [
+       {
+        "r": "Quem é",
+        "v": "{nome}, {handle}. Preencha com o seu posicionamento."
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "pendencias": []
+ }
+}
