@@ -84,7 +84,7 @@ Checklist (detalhe em `/social-editorial-validation`):
 - **Editorial:** gancho forte, uma ideia por peça, português correto, hashtags 3–5 relevantes (ou nenhuma).
 - **Risco:** nenhuma afirmação sem fonte, nenhum número inventado, direitos de imagem/música verificados, mídia sintética sinalizada quando a plataforma exige.
 - **Visual:** consistente com a marca, legível no celular, dentro das zonas seguras do formato.
-- **DM/mLabs:** palavra-chave sem colisão, gate de seguir conforme o padrão do projeto, só o último passo vende, para em 7 dias (`/instagram-dm-flows`).
+- **DM/mLabs:** palavra-chave sem colisão; palavra no comentário, mensagem "segue primeiro" com botão, depois o link do material; a legenda promete só o que a DM entrega; sem follow-up automático (`/instagram-dm-flows`).
 
 ---
 

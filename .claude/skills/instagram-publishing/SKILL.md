@@ -22,3 +22,6 @@ Só Instagram, com `trialReels: [{"channelSourceKey": "instagram_reels", "enable
 
 ## Limites
 Não impulsionar, não criar anúncio, não apagar post. Mídia de IA leva o rótulo de IA. Sem conector mLabs: montar o pacote (arquivo, capa, legenda, horário) para o dono publicar à mão.
+
+## Legenda e DM
+A legenda promete só o que a DM entrega. Palavra-chave só com o fluxo do mLabs ativo (`/instagram-dm-flows`: palavra, mensagem "segue primeiro", link do material).

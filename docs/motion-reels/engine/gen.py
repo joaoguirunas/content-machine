@@ -42,7 +42,7 @@ for i,k in enumerate(ks):
     full=any(a0<=S[k]<b0 for a0,b0 in full_t)
     z=1.0 if i%2==0 else (1.0 if full else 1.13)
     Z.append([round(S[k],3),z])
-KEY={'motor','especialistas','pesquisa','escreve','arte','edita','mede','tudo','vida','livre','95%','ok','tom','voz','relatório','pautas','semana','canva','photoshop','animações','legenda','título','nicho','conta','mudou'}
+KEY={'exemplo','teste','vídeo','cena','legenda','título'}
 def nk(w): return re.sub(r'[^\wÀ-ÿ%]','',w.lower())
 chunks=[];cur=[]
 for w in words:
