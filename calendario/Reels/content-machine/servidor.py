@@ -12,7 +12,7 @@ Pastas = colunas. Cada coluna do kanban é uma pasta em Reels/ com o MESMO nome 
 e se move junto com o card: Reels/<N - Coluna>/DD-PALAVRA/ com roteiro.md, job-<etapa>.json, saídas e historico/.
 
 Esteira por fila de arquivos (sem chave de API aqui: quem gera é um worker do Claude pelos conectores MCP):
-  - Só o Roteiro precisa de aprovação. Aprovar (botão ou arrastar) leva o card e a pasta para "2 - Gravação de áudio".
+  - Só o Roteiro precisa de aprovação. Aprovar (botão ou arrastar) leva o card e a pasta para "2 - Áudio".
   - Ao entrar numa etapa automática (audio, video, edicao) o servidor grava job-<etapa>.json na pasta do Reel,
     com status "pendente" (depois da janela de 5 s do "Desfazer").
   - Um worker (sessão do Claude) acha a pasta pelo id, marca "fazendo", gera, grava a saída e marca "pronto" ou "erro".
@@ -1269,7 +1269,7 @@ def ler_variacoes(pasta):
 
 ETAPA_ARQ_VARIACAO = {"audio": "audio", "video": "clone", "edicao": "video", "capa": "capa"}   # etapa do card -> chave de ARQ_VARIACAO
 def faltam_variacoes(pasta, etapa):
-    """Regra dos 3 ganchos: o card com variacoes/ só sai de Áudio, Vídeo, Edição e Capa quando cada variação tem o arquivo da etapa. Sem variacoes/: [] (cards antigos)."""
+    """Variações (opcional): o card com variacoes/ só sai de Áudio, Vídeo, Edição e Capa quando cada variação tem o arquivo da etapa. Sem variacoes/: [] (cards antigos)."""
     k = ETAPA_ARQ_VARIACAO.get(etapa); base = os.path.join(pasta, VARIACOES)
     if not k: return []
     try: ids = sorted(n for n in os.listdir(base) if _id_variacao_ok(n) and os.path.isdir(os.path.join(base, n)))

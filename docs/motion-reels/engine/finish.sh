@@ -6,7 +6,7 @@ set -e
 if [ -z "$REEL_LOCKED" ]; then export REEL_LOCKED=1; exec bash "$(cd "$(dirname "$0")" && pwd)/lock.sh" render 1 -- bash "$0" "$@"; fi
 ENG="$(cd "$(dirname "$0")" && pwd)"; WORK="$1"; OUT="$2"; TX="$3"; TPL="$4"; GEN="$5"; NW="${6:-4}"
 cd "$WORK"
-export TEXTOS="$TX" DUR="$(ffprobe -v error -show_entries format=duration -of csv=p=0 src.mp4)" DS_DIR="$(cd "$ENG/../../design-system/project" && pwd)"
+export TEXTOS="$TX" DUR="$(ffprobe -v error -show_entries format=duration -of csv=p=0 src.mp4)" DS_DIR="$(cd "$ENG/../../../brand/default" && pwd)"
 cp "$TPL" tpl4.html; python3 "$GEN" | tail -3
 python3 "$ENG/check_opening.py" plan.json tpl4.html || { echo "corrija as cenas (ver regra no LEIA-ME) e rode de novo"; exit 1; }
 cp "$ENG/render.js" render.js; node render.js events | tail -1; python3 "$ENG/sfx.py"

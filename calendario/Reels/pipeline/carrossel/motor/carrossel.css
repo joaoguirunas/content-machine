@@ -1,0 +1,166 @@
+/* Motor de carrossel. Tela 1080x1350 (4:5). Tokens de marca: brand/default/tokens.json.
+   Identidade trocada da modelo-base para a do autor em 26/11/2026: o destaque (classe .lime, nome mantido pela auditoria) é o Azul Elétrico #26B5A4;
+   texto sobre azul é carbono; Montserrat em tudo (sem 2ª família); cards planos com fio de 1px, sem sombra pesada; raios 8/12 px.
+
+   GRADE (tudo em múltiplos de 8):
+   - margens laterais: x 96 e x 984 (largura útil 888). Suposição: o grid do perfil recorta as laterais
+     (3:4 corta ~34 px de cada lado); 96 px deixa folga. Tudo que importa fica entre x 96 e x 984.
+   - faixa de cima (raio e numeração): y 96 a 128
+   - zona de conteúdo: y 192 a 1248 (altura 1056). Nada de texto abaixo de y 1248.
+   - blocos de texto: topo sempre em múltiplo de 8 (o JS centra e arredonda para a grade)
+   - line-height sempre em múltiplo de 8
+   Rótulos em caixa alta com letter-spacing usam text-indent (centrados) ou margin-right negativa (à direita)
+   para o centro óptico não puxar para o lado. */
+
+
+:root{
+  --carbon:#0B0D12; --s1:#12151C; --s2:#1A1E27; --s3:#272C37; --texto:#F1F3F7;
+  --steel:#A3AAB8; --concrete:#D9DCD5; --lime:#26B5A4;
+  --vidro:rgba(19,20,18,.94);
+  --vidro-borda:#272C37;
+  --sombra:none;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:1080px;height:1350px;overflow:hidden;background:var(--carbon)}
+.slide{position:absolute;left:0;top:0;width:1080px;height:1350px;overflow:hidden;display:none;background:var(--carbon);
+  font-family:Montserrat,sans-serif;font-weight:500;color:var(--texto);-webkit-font-smoothing:antialiased}
+.slide.on{display:block}
+.mono{font-family:Montserrat,sans-serif}
+.lime{color:var(--lime)}
+
+/* ---------- fundo: luz ambiente, bokeh, grão, vinheta ---------- */
+.fundo{position:absolute;inset:0;overflow:hidden;z-index:0}
+.foto{z-index:1}.vinheta{z-index:2}.pilha{z-index:3}.grao{z-index:4}.raio-p,.num-p,.raio-g,.conta-p{z-index:5}
+.amb{position:absolute;border-radius:50%}
+.bk{position:absolute;border-radius:50%}
+.vinheta{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 42%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)}
+.grao{position:absolute;inset:-8px;opacity:.09;mix-blend-mode:overlay;pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='256' height='256'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.3'/></filter><rect width='256' height='256' filter='url(%23n)'/></svg>");
+  background-size:256px 256px}
+
+/* ---------- imagem de cena (capa, cena) ---------- */
+.foto{position:absolute;inset:0;overflow:hidden}
+.foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.foto.noite img{filter:saturate(.82) contrast(1.06) brightness(.97)}
+.foto.manha img{filter:saturate(.86) contrast(1.04) brightness(.94)}
+.foto.neutra img{filter:saturate(.9) contrast(1.03)}
+.foto .tom{position:absolute;inset:0;mix-blend-mode:soft-light}
+.foto.noite .tom{background:linear-gradient(180deg,rgba(40,48,44,.55),rgba(9,10,8,.6))}
+.foto.manha .tom{background:linear-gradient(180deg,rgba(70,60,44,.35),rgba(9,10,8,.55))}
+.foto.neutra .tom{background:rgba(9,10,8,.3)}
+.foto .degrade{position:absolute;left:0;right:0;bottom:0;
+  background:linear-gradient(to top,rgba(9,10,8,.97) 0%,rgba(9,10,8,.9) 26%,rgba(9,10,8,.55) 58%,rgba(9,10,8,0) 100%)}
+.foto .degrade-topo{position:absolute;left:0;right:0;top:0;height:288px;background:linear-gradient(to bottom,rgba(9,10,8,.6),rgba(9,10,8,0))}
+
+/* ---------- faixa de cima: raio discreto + numeração ---------- */
+.raio-p{position:absolute;left:96px;top:96px;width:20px;height:32px;color:var(--steel);opacity:.9}
+.raio-p svg,.raio-g svg{display:block;width:100%;height:100%}
+.num-p{position:absolute;right:96px;top:96px;height:32px;line-height:32px;font-family:Montserrat;font-weight:500;font-size:24px;
+  letter-spacing:.12em;margin-right:-.12em;color:var(--steel)}
+.num-p b{font-weight:500;color:var(--texto)}
+
+/* ---------- blocos de texto ---------- */
+.pilha{position:absolute;left:96px;width:888px;display:flex;flex-direction:column;align-items:flex-start}
+.pilha.centro{align-items:center;text-align:center}
+.kicker{display:flex;align-items:center;gap:16px;height:32px;font-family:Montserrat;font-weight:500;font-size:24px;line-height:32px;
+  letter-spacing:.2em;color:var(--steel);text-transform:uppercase;margin-bottom:24px}
+.kicker i{display:block;width:48px;height:2px;background:var(--steel);opacity:.7}
+.pilha.centro .kicker{text-indent:.2em}
+.selo{display:inline-flex;align-items:center;height:32px;padding:0 12px 0 14px;border:1px solid rgba(167,172,165,.45);border-radius:8px;
+  font-family:Montserrat;font-weight:500;font-size:18px;letter-spacing:.18em;color:var(--steel);text-transform:uppercase;background:rgba(9,10,8,.5)}
+.t-xl{font-size:104px;line-height:112px;letter-spacing:-.025em;text-wrap:balance}
+.t-l{font-size:80px;line-height:88px;letter-spacing:-.02em;text-wrap:balance}
+.t-m{font-size:64px;line-height:72px;letter-spacing:-.015em;text-wrap:balance}
+.apoio{font-size:40px;line-height:56px;font-weight:400;color:var(--concrete);margin-top:32px;text-wrap:pretty;max-width:888px}
+.sombra-t{text-shadow:0 4px 32px rgba(9,10,8,.55)}
+
+/* ---------- vidro (superfície) ---------- */
+.vidro{background:var(--vidro);border:1px solid var(--vidro-borda);box-shadow:var(--sombra)}
+
+/* ---------- conversa (mensageiro genérico, sem verde nem logo) ---------- */
+.janela{width:888px;border-radius:12px;overflow:hidden;margin-top:56px}
+.jn-top{height:112px;display:flex;align-items:center;gap:24px;padding:0 40px;border-bottom:1px solid rgba(217,220,213,.09);background:rgba(255,255,255,.015)}
+.avatar{width:64px;height:64px;border-radius:50%;background:linear-gradient(160deg,#2C2F2A,#1A1C19);border:1px solid var(--s3);display:flex;align-items:center;
+  justify-content:center;font-family:Montserrat;font-weight:500;font-size:22px;letter-spacing:.04em;text-indent:.04em;color:var(--concrete);flex:none}
+.nome{font-size:32px;line-height:40px}
+.status{font-family:Montserrat;font-size:18px;line-height:24px;color:var(--steel);letter-spacing:.08em;text-transform:uppercase}
+.jn-sp{flex:1}
+.msgs{padding:16px 40px 40px;display:flex;flex-direction:column}
+.mw{display:flex;flex-direction:column}
+.mw.cli{align-items:flex-start}.mw.emp{align-items:flex-end}
+.rot{height:24px;line-height:24px;font-family:Montserrat;font-weight:500;font-size:18px;letter-spacing:.12em;color:var(--steel);text-transform:uppercase;margin:24px 8px 0}
+.b{max-width:688px;padding:24px 32px 16px;border-radius:32px;font-size:40px;line-height:56px;font-weight:400;margin-top:16px}
+.mw.cli .b{background:#1B1D1A;border:1px solid rgba(217,220,213,.10);border-bottom-left-radius:8px}
+.mw.emp .b{background:#2A2D28;border:1px solid rgba(217,220,213,.12);border-bottom-right-radius:8px}
+.meta{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:8px;height:24px;font-family:Montserrat;font-size:19px;color:var(--steel)}
+.meta svg{width:32px;height:16px;display:block}
+.anexo{display:flex;align-items:center;gap:24px;min-width:416px}
+.anexo svg{width:48px;height:60px;flex:none;display:block}
+.anexo .an-n{font-size:32px;line-height:40px}
+
+/* ---------- lista numerada / recap ---------- */
+.lista{width:888px;margin-top:56px;border-radius:12px;padding:8px 48px}
+.lista.sem-caixa{padding:0;background:none;border:0;box-shadow:none;border-radius:0}
+.li{display:flex;align-items:baseline;gap:32px;padding:32px 0;border-bottom:1px solid rgba(217,220,213,.10)}
+.li:last-child{border-bottom:0}
+.lista.sem-caixa .li:first-child{border-top:1px solid rgba(217,220,213,.10)}
+.li .n{font-family:Montserrat;font-weight:500;font-size:28px;line-height:56px;color:var(--steel);flex:none;width:48px}
+.li .x{font-size:40px;line-height:56px;font-weight:400;color:var(--texto)}
+.recap .li{padding:24px 0}
+.recap .li .x{font-size:38px;line-height:48px}
+.recap .li .n{line-height:48px}
+
+/* ---------- antes / depois ---------- */
+.ad{width:888px;margin-top:56px;display:flex;flex-direction:column;gap:24px}
+.ad .card{border-radius:12px;padding:40px 48px}
+.ad .card.antes{background:rgba(19,20,18,.7);border:1px solid rgba(217,220,213,.08);box-shadow:none}
+.ad .r{display:flex;align-items:center;gap:16px;height:32px;font-family:Montserrat;font-weight:500;font-size:20px;letter-spacing:.16em;color:var(--steel);text-transform:uppercase;margin-bottom:16px}
+.ad .r i{display:block;width:12px;height:12px;border-radius:50%;border:2px solid var(--steel)}
+.ad .depois .r i{background:var(--concrete);border-color:var(--concrete)}
+.ad .x{font-size:40px;line-height:56px;font-weight:400}
+.ad .antes .x{color:var(--steel)}
+
+/* ---------- número grande ---------- */
+.numero{font-family:Montserrat;font-weight:500;font-size:240px;line-height:240px;letter-spacing:-.04em;margin:0 0 24px -8px}   /* -8 px: a lateral do algarismo; a tinta alinha em x 96 com o texto */
+.numero .dp{display:inline-block;margin:0 -.14em}
+.fonte{font-family:Montserrat;font-size:20px;line-height:32px;color:var(--steel);letter-spacing:.08em;margin-top:32px}
+
+/* ---------- citação / cena ---------- */
+.aspas{font-family:Montserrat;font-weight:500;font-size:96px;line-height:64px;height:56px;color:var(--steel);margin-bottom:16px;letter-spacing:0}
+
+/* ---------- CTA: botão azul (texto carbono) + raio discreto (sem nome, sem arroba) ---------- */
+.cta-bt{height:144px;background:var(--lime);color:var(--carbon);border-radius:8px;padding:0 72px;display:flex;align-items:center;gap:24px;
+  box-shadow:none}
+.cta-bt .c1{font-size:60px;line-height:1;font-weight:500}
+.cta-bt .c2{font-family:Montserrat;font-weight:500;font-size:60px;line-height:1;letter-spacing:.05em;margin-right:-.05em}
+.cta-t{margin-bottom:56px}
+.raio-g{position:absolute;left:528px;top:1168px;width:24px;height:40px;color:var(--steel);opacity:.75}
+
+/* CTA "salva" (padrão do carrossel): ícone de salvar + frase; lime no ícone OU numa palavra marcada, nunca nos dois */
+.salvar{width:64px;height:88px;color:var(--steel);margin-bottom:48px}
+.salvar.lime-ic{color:var(--lime)}
+.salvar svg{display:block;width:100%;height:100%}
+.arroba{position:absolute;left:96px;right:96px;top:1224px;height:24px;line-height:24px;text-align:center;font-family:Montserrat;font-size:20px;
+  letter-spacing:.12em;text-indent:.12em;color:var(--steel);opacity:.8;z-index:5}
+
+/* capa em vídeo: a página fica transparente e o ffmpeg põe o clipe por baixo */
+html.transparente,html.transparente body{background:transparent}
+.slide.transparente{background:transparent}
+.palavras .w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .03em .14em;margin:0 -.03em -.14em}
+.palavras .wi{display:inline-block;will-change:transform,filter;transform-origin:50% 80%}
+.foto.video .degrade-topo{height:344px;background:linear-gradient(to bottom,rgba(9,10,8,.78),rgba(9,10,8,.35) 55%,rgba(9,10,8,0))}
+
+/* @ do perfil na faixa de cima (y 96–128), ao lado do raio */
+.conta-p{position:absolute;left:136px;top:96px;height:32px;line-height:32px;font-family:Montserrat;font-weight:500;font-size:22px;letter-spacing:.06em;color:var(--steel)}
+.conta-p.sem-raio{left:96px}
+
+/* recap com mais de 5 itens (até 12): grade de 2 colunas, para dar print */
+.recap.grade{display:grid;grid-template-columns:1fr 1fr;column-gap:48px;padding:16px 48px;margin-top:48px}
+.recap.grade .li{padding:32px 0;border-bottom:1px solid rgba(217,220,213,.10);gap:24px}
+.recap.grade .li:nth-last-child(-n+2):nth-child(odd),.recap.grade .li:last-child{border-bottom:0}
+.recap.grade .li .x{font-size:40px;line-height:48px}
+.recap.grade .li .n{font-size:26px;line-height:48px;width:40px;color:var(--steel)}
+
+
+/* capa parada com foto: título maior, para ler em 1 s no feed */
+.t-capa{font-size:120px;line-height:128px;letter-spacing:-.03em;text-wrap:balance}

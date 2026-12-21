@@ -6,7 +6,7 @@ window.ESTRATEGIA = {
   "origem": "exemplo ficticio",
   "copiado_em": "2026-01-01",
   "html": String.raw`<header class="e-cab"><p class="kicker">@seu_perfil · Referências de conteúdo</p><h1>Perfis de referência</h1><p class="e-lead">Exemplo fictício. Liste aqui os perfis que você acompanha e os posts de melhor desempenho do seu nicho.</p></header>
-<h2 id="e-1">Os 2 perfis (exemplo)</h2><div class="e-tabela"><table><thead><tr><th>Perfil</th><th>Seguidores</th><th>Observação</th></tr></thead><tbody><tr><td>@perfil_exemplo_a</td><td>10 mil</td><td>Dados inventados.</td></tr><tr><td>@perfil_exemplo_b</td><td>25 mil</td><td>Dados inventados.</td></tr></tbody></table></div>`
+<h2 id="e-1">Os 2 perfis (exemplo)</h2><div class="e-tabela"><table><thead><tr><th>Perfil</th><th>Seguidores</th><th>Observação</th></tr></thead><tbody><tr><td>@perfil_exemplo_a</td><td>(preencher)</td><td>Modelo vazio.</td></tr><tr><td>@perfil_exemplo_b</td><td>(preencher)</td><td>Modelo vazio.</td></tr></tbody></table></div>`
 };
 
 /* ============================== Aba Estratégia (antes Planejamento) ==============================

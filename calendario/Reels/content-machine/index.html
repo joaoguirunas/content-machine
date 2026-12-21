@@ -812,7 +812,7 @@ a.mini.lk{display:inline-flex;align-items:center;text-decoration:none;border-rad
 </style></head><body>
 
 <header class="topbar">
-  <a class="marca" href="#dashboard" aria-label="Content Machine, início"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L3 14h8l-1 8 10-12h-8l1-8z" fill="#26B5A4"/></svg><span class="marca-t">Content Machine</span></a>
+  <a class="marca" href="#dashboard" aria-label="Content Machine, início"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0M8 12.5l2.7 2.7L16 9.5" fill="#26B5A4"/></svg><span class="marca-t">Content Machine</span></a>
   <nav class="abas" role="tablist" aria-label="Áreas do Content Machine">
     <a class="aba" role="tab" id="aba-dashboard" data-aba="dashboard" href="#dashboard" aria-controls="dash">Dashboard</a>
     <a class="aba" role="tab" id="aba-producao" data-aba="producao" href="#producao" aria-controls="quadro">Produção</a>
@@ -1169,7 +1169,7 @@ let fmtSel='reels';try{fmtSel=localStorage.getItem('cm-prod-formato')||'reels'}c
 const FMT_ICO={reels:'reel',carrosseis:'carrossel',linkedin:'linkedin'};
 function escolherFormato(id){fmtSel=id;try{localStorage.setItem('cm-prod-formato',id)}catch(_){}if(D)topoProducao(D.esteiras||[])}
 function dicaEsteira(e){const p=e.pasta||e.nome;return`Pasta Calendário/${p}`+(e.manual?' · etapas manuais: arraste o card · sem agendamento automático no mLabs':'')}
-function vazioEsteira(e){const nome=nomeEst(e);return e.id==='linkedin'?'Nenhum post de LinkedIn ainda. Para começar, adicione o post no planejamento com formato LinkedIn: o card entra em 1 - Roteiro e a pasta é criada em Calendário/LinkedIn/1 - Roteiro.':`Nenhum post de ${nome} no planejamento.`}
+function vazioEsteira(e){const nome=nomeEst(e);return e.id==='linkedin'?'Nenhum post de LinkedIn ainda. Para começar, adicione o post no planejamento com formato LinkedIn: o card entra em 1 - Roteiro e a pasta é criada em calendario/LinkedIn/1 - Roteiro.':`Nenhum post de ${nome} no planejamento.`}
 function topoProducao(ests){const el=document.getElementById('prod-top');if(!el||!ests.length)return;
   const sel=ests.find(e=>e.id===fmtSel)||ests[0],doE=e=>D.reels.filter(r=>(r.esteira||'reels')===e.id);
   const abas=ests.map(e=>`<button type="button" role="tab" class="ft" aria-selected="${e.id===sel.id}" onclick="escolherFormato('${esc(e.id)}')">${platsHtml(e.id)||IFMT[FMT_ICO[e.id]]||''}<span>${esc(nomeEst(e))}</span><b>${doE(e).length}</b></button>`).join('');
@@ -1643,7 +1643,7 @@ const isoMais=(iso,n)=>{const m=String(iso).match(/(\d{4})-(\d{2})-(\d{2})/);if(
 function dataCurta(iso){const m=String(iso).match(/(\d{4})-(\d{2})-(\d{2})/);if(!m)return String(iso);return new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')+' '+m[3]+'/'+m[2]}
 const ICO_UP='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>';
 const ICO_DN='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10M17 8v9H8"/></svg>';
-const ICO_RAIO='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L3 14h8l-1 8 10-12h-8l1-8z"/></svg>';
+const ICO_RAIO='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0M8 12.5l2.7 2.7L16 9.5"/></svg>';
 const ICO_INFO='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg>';
 const KPIS=[['views','Views'],['alcance','Alcance'],['interacoes','Interações'],['seguidores_novos','Seguidores novos'],['posts','Posts publicados'],['mediana','Mediana de views/post']];
 

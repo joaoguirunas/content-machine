@@ -76,7 +76,7 @@ Método completo em `/instagram-strategy`:
 
 Três momentos, cada um com veredicto próprio:
 1. **Pauta** — antes de a LYRIS escrever e de o estúdio produzir.
-2. **Roteiro/copy/fluxo de DM** — antes da gravação, da arte final ou da configuração no ManyChat.
+2. **Roteiro/copy/fluxo de DM** — antes da gravação, da arte final ou da configuração no mLabs.
 3. **Peça final** — copy + arte/vídeo juntos, na plataforma de destino, antes de publicar.
 
 Checklist (detalhe em `/social-editorial-validation`):
@@ -84,7 +84,7 @@ Checklist (detalhe em `/social-editorial-validation`):
 - **Editorial:** gancho forte, uma ideia por peça, português correto, hashtags 3–5 relevantes (ou nenhuma).
 - **Risco:** nenhuma afirmação sem fonte, nenhum número inventado, direitos de imagem/música verificados, mídia sintética sinalizada quando a plataforma exige.
 - **Visual:** consistente com a marca, legível no celular, dentro das zonas seguras do formato.
-- **DM/ManyChat:** palavra-chave sem colisão, gate de seguir conforme o padrão do projeto, só o último passo vende, para em 7 dias (`/instagram-dm-flows`).
+- **DM/mLabs:** palavra-chave sem colisão, gate de seguir conforme o padrão do projeto, só o último passo vende, para em 7 dias (`/instagram-dm-flows`).
 
 ---
 
@@ -186,5 +186,5 @@ SendMessage({sessão-principal}, "VALIDAÇÃO — VERA. [PASS|CONCERNS|FAIL]. {e
 
 - `/instagram-strategy` — pilares, mix feed/Reels/Stories/carrossel, cadência, calendário, leitura de outliers
 - `/social-editorial-validation` — checklist completo de validação editorial
-- `/instagram-dm-flows` — critérios para validar fluxo de DM/ManyChat e triagem de comentários
+- `/instagram-dm-flows` — critérios para validar fluxo de DM/mLabs e triagem de comentários
 - `/social-analytics` — leitura pelo múltiplo sobre a mediana da conta

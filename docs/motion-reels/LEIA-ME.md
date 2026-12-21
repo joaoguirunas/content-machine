@@ -39,7 +39,7 @@ atualizado: 2026-11-29
 # Padrão de edição de Reel por código — "P04 v4"
 
 ## ★ PADRÃO 3D — vale para os próximos vídeos (definido pelo autor em 2026-11-29)
-As VSLs da modelo-base (mktOS, Mentory, buildOS, revOS) criaram um padrão de animação 3D muito melhor, e o autor mandou adotá-lo nos próximos Reels. **Ler antes de editar:** `Calendário/Reels/pipeline/motion-3d/kit/PADRAO.md`. O kit já está local e na paleta do autor.
+As VSLs da modelo-base (mktOS, Mentory, buildOS, revOS) criaram um padrão de animação 3D muito melhor, e o autor mandou adotá-lo nos próximos Reels. **Ler antes de editar:** `calendario/Reels/pipeline/motion-3d/kit/PADRAO.md`. O kit já está local e na paleta do autor.
 - Stack: HTML + Three.js 0.187 local + Chrome headless quadro a quadro (`render.cjs`) + ffmpeg. Sem Remotion ou Hyperframes. 25 fps, 1080×1920, −14 LUFS, voz +23 ms para o lip sync.
 - `renderAt(t)` determinístico (nunca requestAnimationFrame); câmera sempre em movimento suave (s5 + respiração); sem luz real (MeshBasicMaterial + textura de canvas, glow em Sprite aditivo, piso GridHelper com Fog).
 - Animação ancorada em palavra da fala (`T('s09@palavra')`), via Whisper + `alinhar.py`.
@@ -84,7 +84,7 @@ bash docs/motion-reels/engine/build.sh "<video-horizontal.mp4>" "<textos.json>" 
 - **video**: horizontal 16:9 1080p (HeyGen ou gravação). O horizontal é de propósito: permite recortar a metade de baixo sem perder o rosto.
 - **textos.json**: `{"s01":"frase exata falada", "s02":"..."}` na ordem. É o texto **como foi falado** (pra/tá), não a transcrição — a legenda usa este texto e o Whisper só dá o tempo de cada palavra. Em áudios do ElevenLabs, usar o `áudios/textos.json` da pasta do reel.
 - Saída: 1080×1920, 25 fps, áudio −14 LUFS, qualidade alta (para publicar) + cópia `-leve.mp4` (~27 MB, para enviar pelo chat).
-- **Sempre salvar o resultado na pasta do reel** (ex.: `Calendário/Reels/2 - Em Edição/<reel>/10 - Vídeo Editado.mp4`, número seguinte ao último arquivo da pasta) e dizer ao autor o caminho. Nunca deixar só na pasta temporária.
+- **Sempre salvar o resultado na pasta do reel** (ex.: `calendario/Reels/2 - Em Edição/<reel>/10 - Vídeo Editado.mp4`, número seguinte ao último arquivo da pasta) e dizer ao autor o caminho. Nunca deixar só na pasta temporária.
 - Requisitos: node, ffmpeg, `whisper` (modelo medium), python3+numpy, Google Chrome. Render leva ~3 min por 90 s de vídeo.
 
 ## O que o padrão faz

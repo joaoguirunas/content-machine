@@ -16,7 +16,7 @@
 > | 12 | `12 - Publicados` | `publicado` | `publicado.json` (rotina diária) | `publicado.json` |
 > | aux | `0 - Arquivados` | `arquivado` | só à mão (fora do processo; 13ª pasta auxiliar) | — |
 >
-> Regras: a aprovação do autor (vídeo final + capa) vem ANTES de site e automação; a automação precisa estar ativa antes do teste; o painel nunca posta (grava jobs/arquivos, quem posta é a sessão do mLabs com o OK registrado). Carrosséis e LinkedIn não mudaram (seguem com Agendamento). Migração de 20/12/2026 por `mv`: `2 - Gravação de áudio`->`2 - Áudio`, `6 - Produção de conteúdo`->`7 - Conteúdo Site`, `7 - Automação`->`8 - Automação`, `7.5 - Aprovação`->`6 - Aprovação`, `8 - Agendamento`->`11 - Promovidos`, `9 - Publicado`->`12 - Publicados`.
+> Regras: a aprovação do autor (vídeo final + capa) vem ANTES de site e automação; a automação precisa estar ativa antes do teste; o painel nunca posta (grava jobs/arquivos, quem posta é a sessão do mLabs com o OK registrado). Carrosséis e LinkedIn não mudaram (seguem com Agendamento). Migração de 20/12/2026 por `mv`: `2 - Áudio`->`2 - Áudio`, `6 - Produção de conteúdo`->`7 - Conteúdo Site`, `7 - Automação`->`8 - Automação`, `7.5 - Aprovação`->`6 - Aprovação`, `8 - Agendamento`->`11 - Promovidos`, `9 - Publicado`->`12 - Publicados`.
 
 > **20/12/2026 (decisão do autor):** depois da aprovação o Reel passa por **7.6 - Teste Instagram** (id `teste_ig`) e **7.7 - Promovido** (id `promovido`) antes de **8 - Agendamento**. Aprovar (7.5 -> 7.6) posta o Reel SÓ no Instagram, como teste do gancho; só o vencedor, quando o autor clicar Promover (7.6 -> 7.7, só registra `promocao.json`), segue para TikTok e Shorts (8 - Agendamento). Arrastar de Aprovação direto para Agendamento é recusado (409). Contrato: `pipeline/TESTE-INSTAGRAM.md`. Pastas novas: `Reels/7.6 - Teste Instagram/` e `Reels/7.7 - Promovido/`; nenhuma pasta nem card existente foi movido.
 
@@ -37,7 +37,7 @@ O kanban tem **duas esteiras empilhadas**: Reels em cima e Carrosséis embaixo. 
 ```
 Reels/                                   Carrosséis/                  (ao lado de Reels/, na raiz do projeto)
   1 - Roteiro/                             1 - Roteiro/
-  2 - Gravação de áudio/                   2 - Criação de imagens/
+  2 - Áudio/                   2 - Criação de imagens/
   3 - Vídeo/                               3 - Produção/
   4 - Edição/                              4 - Finalização/
   5 - Produção de conteúdo/                5 - Finalizado/
@@ -106,7 +106,7 @@ A posição de um card é a pasta de coluna em que a pasta do Reel está. `produ
   - **para 1 - Roteiro:** a aprovação é desfeita;
   - **para Produção de conteúdo ou Automação:** vale o job que já estiver na pasta; sem ele, o painel cria (`job-conteudo.json` / `job-automacao.json`);
   - **para Agendamento ou Publicado:** só muda o estado (sem job). Publicado marca a data; voltar para antes de Publicado desmarca.
-- **Atenção: mover a pasta de `1 - Roteiro` para `2 - Gravação de áudio` é o mesmo que aprovar o roteiro.** Sai um job de áudio e, com worker de plantão, uma geração paga.
+- **Atenção: mover a pasta de `1 - Roteiro` para `2 - Áudio` é o mesmo que aprovar o roteiro.** Sai um job de áudio e, com worker de plantão, uma geração paga.
 - **Pasta com job `fazendo` movida à mão:** o painel aceita a posição nova e marca esse job como `cancelado`, com a mensagem "a pasta foi movida à mão para …". O worker para ao reler o job.
 - **Pasta duplicada** (o mesmo id em duas colunas): o painel não adivinha. O card não se move, aparece com o erro "pasta duplicada" e o caso vai para o log, até alguém juntar as duas à mão.
 - **Pasta sumida ou apagada:** o card continua onde estava, com o erro "pasta não encontrada". O painel não apaga o card e não recria a pasta. Para consertar, devolva a pasta para dentro de uma das colunas.
@@ -148,7 +148,7 @@ A pasta antiga `Reels/painel-kanban` é um atalho para `Reels/content-machine`. 
 
 ## Como um card anda
 
-1. Só **1 - Roteiro** precisa de aprovação. Aprovar (botão na aba Planejamento ou na aba Produção, ou arrastar o card) leva o card e a pasta para **2 - Gravação de áudio**.
+1. Só **1 - Roteiro** precisa de aprovação. Aprovar (botão na aba Planejamento ou na aba Produção, ou arrastar o card) leva o card e a pasta para **2 - Áudio**.
 2. Cerca de 6 s depois (a janela do "Desfazer"), o painel grava `job-audio.json` na pasta do Reel, com `status: "pendente"`.
 3. O worker de áudio faz o job e marca `"pronto"`.
 4. O painel confere a fila a cada 3 s. Quando o job está `"pronto"` e o arquivo de `saida` existe na pasta, a pasta vai para a coluna seguinte, o card avança e o painel grava ali o job da próxima etapa.
@@ -205,7 +205,7 @@ Regra do painel: um job só fica `pendente` se a etapa atual do card for a etapa
 - Job `fazendo` nessa situação fica no lugar, marcado `cancelado`, com a `mensagem` avisando que o worker já tinha começado.
 - Job `pronto`, job `erro` e os arquivos de saída ficam onde estão (e seguem com a pasta).
 - `historico/` guarda também os jobs antigos trocados por "Tentar de novo" e "Gerar de novo". Worker **nunca** lê nem processa nada de `historico/`.
-- "Gerar de novo" só vale com o card na etapa do job. Para refazer o áudio de um card que já passou, volte o card para **2 - Gravação de áudio**.
+- "Gerar de novo" só vale com o card na etapa do job. Para refazer o áudio de um card que já passou, volte o card para **2 - Áudio**.
 
 ## Nova versão de uma saída
 
@@ -328,22 +328,7 @@ Com o job `pronto` e `automacao.json` com `flow_id`, o painel copia `flow_id`, `
 
 Regra (26/11): a seção "## Legenda" do roteiro termina com **exatamente 3 hashtags** estratégicas. A API devolve `hashtags` (contagem na legenda do roteiro). Diferente de 3: aviso no card do Roteiro (`#N`) e no detalhe; **não bloqueia** (o bloqueio continua só para legenda vazia).
 
-## Regra dos 3 ganchos: variações vivem dentro do card (21/12/2026)
-Regra fixa do autor: **todo vídeo nasce com 3 variações de gancho** (mesmo corpo, só a abertura muda), produzidas desde o Roteiro, e **as 3 sempre vão para o Reel de Teste**. Não existe um card por variação: as variações ficam em `<card>/variacoes/G1..Gn/` e o painel mostra um player com botões de letra A, B, C (a pasta é `Gn`; a letra vem de `variacao.json` → `letra`). As 3 vão para o teste **uma por vez, espaçadas, nunca juntas** (regra de 21/12).
-
-| etapa | o que entrega |
-|---|---|
-| Roteiro | 3 aberturas (`Gn/roteiro.md`) sobre o mesmo corpo, **cada uma com a sua legenda do post em `Gn/legenda.txt`, escrita junto com o roteiro da variação** (a single mostra a legenda da letra selecionada ao lado do vídeo); o `roteiro.md` do card guarda o corpo. CTA pede para seguir o perfil antes de enviar o link/material na DM; a legenda queimada é constante entre variações (variar só na fase 2, depois do gancho vencedor) |
-| Áudio | corpo gravado uma vez + 3 aberturas: `Gn/audio-autor.mp3` |
-| Vídeo | clone do corpo uma vez + 3 aberturas: `Gn/heygen.mp4` |
-| Edição | `Gn/final.mp4` (3 vídeos) |
-| Capa | `Gn/capa.png` (3 capas) |
-| Aprovação | o autor aprova cada variação (`Gn/variacao.json` → `aprovacao`), na aba "Variações de gancho" da tela do card |
-| Reel de Teste | as 3 vão ao ar; cada uma recebe a tag Publicado (`publicado: [{canal, post_id, url, em}]`) e as métricas (`skip`, `watch`, `save`, `views`) |
-
-**Avanço:** o card só sai de Áudio, Vídeo, Edição e Capa quando as 3 variações têm o arquivo da etapa (`faltam_variacoes` no `servidor.py`; espera, não vira erro). **Economia:** o corpo é gravado/gerado uma vez; só as aberturas são geradas 3 vezes.
-
-`variacao.json` (por variação): `{"letra","gancho","status","post_id","publicado":[{"canal","post_id","url","em"}],"skip","watch","save","views","nao_seguidores","veredicto","aprovacao":{"status","por","em"},"observacao"}`. Status: roteiro, gravando, pronta para aprovar, aprovada, no ar, reprovada, promovida.
-
-**Reprovados e Promovidos:** o veredicto do card olha as variações. O card só vai para 10 - Reprovados se TODAS morrerem (skip > 75%); enquanto houver uma em teste ou viva, fica em 9 - Reel de Teste. Só a vencedora é promovida: `POST /promover?id=<card>&variacao=<Gn|original>` (grava `promocao.json` com `variacao` e o job de agendamento aponta para os arquivos dela). Aprovar/reprovar variação: `POST /variacao?id=&variacao=Gn&acao=aprovar|reprovar`. Mídia da variação: `/midia?id=&var=Gn&arq=`.
+## Regra do teste de gancho
+Configurável em `config.json` (`teste_gancho`). Padrão: um reel de teste por vez, espaçado, no máximo 1 vencedor por dia no feed. Alternativa: 1 a 3 vídeos diferentes por dia. Detalhe: `docs/REGRA-TESTE.md`.
+Variações dentro do card (`<card>/variacoes/G1..G5/`) são opcionais.
 

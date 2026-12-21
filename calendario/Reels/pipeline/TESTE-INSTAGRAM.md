@@ -14,15 +14,15 @@ Decisão do autor: o Instagram é o campo de teste do gancho; só o vencedor vai
 ## Arquivos na pasta do Reel
 `aprovacao-final.json` · `job-teste-ig.json` (pendente/fazendo/pronto/erro) · `teste-ig.json` (resultado) · `promocao.json` (vira `desfeito` se o card voltar) · `job-agendamento.json` (pedido da promoção) · `publicado.json`.
 
-## Variações de gancho vivem dentro do card (21/12/2026)
-Todo vídeo tem 3 variações de gancho (mesmo corpo, só a abertura muda) e as 3 vão para o Reel de Teste, uma por vez e espaçadas (nunca juntas), como letras A, B, C do MESMO card (pasta `<card>/variacoes/Gn/`; ver `FILA.md`, seção "Regra dos 3 ganchos"). Não há card por variação.
-- Cada variação postada ganha a tag Publicado em `variacao.json` (`publicado: [{canal, post_id, url, em}]`) e as métricas dela; o veredicto sai do skip, como acima.
-- **Reprovados:** o card só vai para lá se TODAS as variações morrerem. O veredicto da original sozinho não move o card enquanto houver variação em teste.
-- **Promover:** só uma variação vence: `POST /promover?id=<card>&variacao=<Gn|original>` (botão "Promover esta" na aba Variações de gancho). O job de agendamento usa os arquivos da vencedora.
+## Regra do teste de gancho
+Configurável em `config.json` (`teste_gancho`). Padrão: um reel de teste por vez, espaçado, no máximo 1 vencedor por dia no feed. Alternativa: 1 a 3 vídeos diferentes por dia. Detalhe: `docs/REGRA-TESTE.md`.
+Variações dentro do card (`<card>/variacoes/G1..G5/`) são opcionais.
 
 ## Colunas e migração
-`servidor.py` (`COLUNAS_PADRAO`, `REMOVIDAS`) define as 12 colunas + `0 - Arquivados` (auxiliar). Migração de 20/12/2026 por `mv`: `2 - Gravação de áudio`->`2 - Áudio`, `6 - Produção de conteúdo`->`7 - Conteúdo Site`, `7 - Automação`->`8 - Automação`, `7.5 - Aprovação`->`6 - Aprovação`, `8 - Agendamento`->`11 - Promovidos` (os 7 cards que estavam lá já tinham cópia em Publicados), `9 - Publicado`->`12 - Publicados`. Cards com id `agendado` num estado antigo vão para Promovidos (`REMOVIDAS`).
+`servidor.py` (`COLUNAS_PADRAO`, `REMOVIDAS`) define as 12 colunas + `0 - Arquivados` (auxiliar). Migração de 20/12/2026 por `mv`: `2 - Áudio`->`2 - Áudio`, `6 - Produção de conteúdo`->`7 - Conteúdo Site`, `7 - Automação`->`8 - Automação`, `7.5 - Aprovação`->`6 - Aprovação`, `8 - Agendamento`->`11 - Promovidos` (os 7 cards que estavam lá já tinham cópia em Publicados), `9 - Publicado`->`12 - Publicados`. Cards com id `agendado` num estado antigo vão para Promovidos (`REMOVIDAS`).
 
 
-## Variações de gancho vivem dentro do card
-Ver FILA.md, seção "Regra dos 3 ganchos".
+## Regra do teste de gancho
+Configurável em `config.json` (`teste_gancho`). Padrão: um reel de teste por vez, espaçado, no máximo 1 vencedor por dia no feed. Alternativa: 1 a 3 vídeos diferentes por dia. Detalhe: `docs/REGRA-TESTE.md`.
+Variações dentro do card (`<card>/variacoes/G1..G5/`) são opcionais.
+

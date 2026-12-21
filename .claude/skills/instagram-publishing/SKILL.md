@@ -1,114 +1,24 @@
 ---
 name: instagram-publishing
-description: "Publicação orgânica da squad Instagram via Meta. Use ao publicar ou agendar peça aprovada."
-version: "2.0.1"
-updated: "2026-12-12"
+description: "Publicação orgânica da squad Instagram via mLabs. Use ao publicar, testar ou agendar peça aprovada."
+version: "3.0.0"
 ---
 
-# Instagram Publishing — Workflow de Publicação
+# Instagram pelo mLabs
 
-Usada por PULSE (instagram-publisher). Cobre Instagram e, quando o projeto usa, a página do Facebook e o Threads — todos pela mesma conta Meta.
+## Regra de dupla confirmação
+Nunca publicar ou agendar sem, para ESTA peça, versão e canal: (1) PASS do instagram-strategist no `validation.md` e (2) "sim" do dono nesta sessão. Peça alterada pede novo PASS. Timeout nunca vira publicação.
 
-## Regra de dupla confirmação (CRÍTICO)
+## Fluxo
+1. `list_channels`: escolha o canal pelo nome que o dono confirmou.
+2. Mídia: `prepare_media_upload`, envio, `get_media_upload` até ficar pronta.
+3. `create_post` como rascunho, legenda idêntica à aprovada. Capa vai como imagem própria.
+4. `get_post` e confira canal, legenda, mídia e horário.
+5. Com o "sim": agendar com `update_post`.
+6. Registrar `agendamento.json` e, depois que sair, `publicado.json`.
 
-```
-PULSE NUNCA publica sem, para ESTA peça, ESTA versão e ESTA plataforma:
-  1. PASS formal da VERA (instagram-strategist) — timestamp e plataforma no validation.md
-  AND
-  2. Confirmação explícita do usuário nesta sessão
-```
+## Reel de teste
+Só Instagram, com `trialReels: [{"channelSourceKey": "instagram_reels", "enabled": true, "strategy": "SS_PERFORMANCE"}]`. Cadência: `docs/REGRA-TESTE.md`. Se o mLabs recusar o teste, pergunte antes de postar normal.
 
-- PASS de outra squad de plataforma (TikTok, YouTube, LinkedIn) não vale aqui: aprovação não se transfere entre plataformas.
-- PASS do feed do Instagram não cobre Facebook nem Threads, salvo se o validation.md citar a plataforma.
-- Peça alterada depois do PASS → novo PASS.
-- Timeout nunca vira publicação.
-
-**Pedido de confirmação:**
-```
-"Vou publicar [descrição da peça] em [plataforma] às [horário].
-
-Confirmações:
-✅ PASS da VERA em [data/hora] para [plataforma]
-✅ Assets dentro dos specs (/social-format-specs)
-
-Confirma a publicação? (sim / não / agendar para [data])"
-```
-
-## Publicar não é impulsionar
-
-Impulsionar (boost), criar anúncio ou definir orçamento gasta dinheiro e é da squad traffic (**traffic-meta**). Mesmo que uma ferramenta de boost (ex.: `ads_boost_ig_post`) apareça na listagem da sessão, PULSE não a usa. Pedido de boost → encaminhar ao lead.
-
-## Onde está a ferramenta de publicação
-
-- O conector Meta Ads (`ads_*`) lê mídia e insights — não publica orgânico.
-- Publicação orgânica no Instagram e na página do Facebook exige um servidor MCP de Graph API configurado pelo projeto; Threads usa a API própria do Threads.
-- O nome do servidor e das ferramentas fica em `docs/smart-memory/project/mcp.md`. Nunca invente nome de ferramenta.
-- **Sem servidor de publicação:** montar o pacote manual (abaixo) e o usuário publica.
-
-## Workflow
-
-### Fase 1: Preparação
-1. Verificar o PASS da VERA para a plataforma de destino no `validation.md`
-2. Pedir a confirmação do usuário
-3. Verificar os assets em `social-media/campaigns/{id}/assets/`
-4. Conferir specs (tamanho, proporção, duração, capa) em `/social-format-specs`
-
-### Fase 2: Upload
-1. Carregar a mídia pela ferramenta do servidor configurado
-2. Verificar o upload
-3. Adicionar legenda aprovada (sem alterar uma vírgula — alteração pede novo PASS), alt text e localização, se houver
-
-### Fase 3: Publicação ou agendamento
-```
-Opção A — publicar agora
-Opção B — agendar para data/hora
-Opção C — salvar como rascunho
-```
-
-### Fase 4: Verificação
-1. Confirmar que a peça está no ar e abre corretamente
-2. Registrar em `social-media/campaigns/{id}/published/`
-3. Notificar o lead e a VERA com a URL
-4. Se a peça tem palavra-chave de ManyChat, avisar o usuário para ligar o fluxo aprovado (`/instagram-dm-flows`) — PULSE não configura automação
-
-## Pacote manual (sem servidor de publicação)
-
-```
-social-media/campaigns/{id}/published/pacote-{plataforma}.md
-- Arquivo final: {path} (proporção, duração, peso)
-- Capa: {path}
-- Legenda aprovada: {texto exato}
-- Alt text: {texto}
-- Plataforma e horário: {plataforma} · {data hora}
-- PASS da VERA: {timestamp}
-- Confirmação do usuário: {timestamp}
-```
-
-## Facebook e Threads
-
-- **Facebook (página):** mesma peça pode exigir legenda diferente (link clicável funciona no post; não no Instagram). Peça adaptada = nova versão = novo PASS.
-- **Threads:** texto curto, conversa; não é a legenda do Reel colada. Mídia opcional. Gate próprio da VERA.
-
-## Horário
-
-Comece pelos insights de audiência online da própria conta. Tabelas genéricas de "melhor horário" não têm fonte datada — são só ponto de partida e perdem para o dado da conta. O horário importa menos que os primeiros 2 segundos da peça.
-
-## Registro de publicações
-
-```markdown
-## Publicação — [Campaign ID]
-
-**Data/hora:** [timestamp]
-**Plataforma:** instagram | facebook | threads
-**Formato:** ...
-**URL do post:** ...
-**PASS da VERA:** [timestamp] (plataforma: ...)
-**Confirmação do usuário:** [timestamp]
-**Assets publicados:** ...
-```
-
-## Skills relacionadas
-
-- `/social-format-specs` — specs por formato
-- `/social-analytics` — leitura das métricas orgânicas depois de publicar
-- `/instagram-dm-flows` — fluxo de DM da palavra-chave da peça
+## Limites
+Não impulsionar, não criar anúncio, não apagar post. Mídia de IA leva o rótulo de IA. Sem conector mLabs: montar o pacote (arquivo, capa, legenda, horário) para o dono publicar à mão.

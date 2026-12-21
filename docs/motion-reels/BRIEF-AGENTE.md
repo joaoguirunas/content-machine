@@ -10,7 +10,7 @@ Você edita **um** reel. Os reels são editados **um por vez** (em sequência): 
 ## Variáveis (vêm no pedido): NN (ex. 10), NOME (ex. "Free Claude Code")
 ```
 PRJ="/Volumes/autor | Externo/Google Drive/modelo-base | Projetos/<AUTOR>/<PROJETO>"
-REEL="$PRJ/Calendário/Reels/2 - Em Edição/P<NN> | Reel | <NOME>"
+REEL="$PRJ/calendario/Reels/2 - Em Edição/P<NN> | Reel | <NOME>"
 WORK=/private/tmp/claude-501/-Volumes-Jo-o---Externo-Google-Drive-modelo-base---Projetos-Jo-o-<AUTOR>-Jo-o-<AUTOR>---Marketing/6c0ba3a0-6ac7-4618-943b-bc26d8a18800/scratchpad/p<NN>
 ```
 Seus arquivos (os ÚNICOS que pode criar/editar): `$PRJ/docs/motion-reels/reels/P<NN>/template.html`, `.../P<NN>/gen.py`, `$REEL/10 - Vídeo Editado.mp4` e `$WORK`. **Nunca** edite `engine/`, outros reels, design-system, nem scripts que estejam rodando. Sem git/worktree. Use aspas nos caminhos (têm espaços e `|`).

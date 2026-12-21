@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ajudante local da etapa "2 - Gravação de áudio" (sem dependências, sem rede paga).
+"""Ajudante local da etapa "2 - Áudio" (sem dependências, sem rede paga).
 
 Uso (a partir de qualquer pasta):
   python3 audiojob.py listar [--todos]

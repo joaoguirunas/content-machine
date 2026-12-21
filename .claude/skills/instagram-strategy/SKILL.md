@@ -146,5 +146,5 @@ Entram na pauta só quando o projeto declarou que usa. Cada um tem slot próprio
 - `/social-analytics` — múltiplo sobre a mediana, retenção, envios/alcance, rubrica de perfil
 - `/social-scriptwriting` — fórmulas de gancho e roteiro
 - `/social-copywriting` — legenda e CTA
-- `/instagram-dm-flows` — palavra-chave, ManyChat e triagem de comentários
+- `/instagram-dm-flows` — palavra-chave, mLabs e triagem de comentários
 - `/social-editorial-validation` — checklist do veredicto

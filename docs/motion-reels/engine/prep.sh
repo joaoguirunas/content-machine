@@ -3,7 +3,7 @@
 # uso: prep.sh <video.mp4> <pasta-de-trabalho>
 set -e
 VID="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"; WORK="$2"; mkdir -p "$WORK/src"; cd "$WORK"
-cp "$VID" src.mp4; SHARED=/private/tmp/reel-shared; [ -d "$SHARED/node_modules/puppeteer-core" ] || { mkdir -p "$SHARED"; ( cd "$SHARED"; [ -f package.json ] || npm init -y >/dev/null; npm i puppeteer-core >/dev/null 2>&1 ); }
+cp "$VID" src.mp4; SHARED=/tmp/reel-shared; [ -d "$SHARED/node_modules/puppeteer-core" ] || { mkdir -p "$SHARED"; ( cd "$SHARED"; [ -f package.json ] || npm init -y >/dev/null; npm i puppeteer-core >/dev/null 2>&1 ); }
 ln -sfn "$SHARED/node_modules" node_modules
 ffmpeg -hide_banner -loglevel error -y -i src.mp4 -vn -ac 1 -ar 16000 a.wav
 ( bash "$(dirname "$0")/lock.sh" whisper 1 -- whisper a.wav --language pt --model medium --word_timestamps True --condition_on_previous_text False --output_format json --output_dir . > wm.log 2>&1 ) &

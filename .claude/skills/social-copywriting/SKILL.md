@@ -104,7 +104,7 @@ Nada é publicado aqui: a peça segue para validação (`/social-editorial-valid
 - **125 caracteres visíveis** antes do "mais" no feed. Escreva a linha 1 para caber nesse espaço e confira contando os caracteres — é a primeira coisa a revisar.
 - Limite técnico de 2.200 caracteres; quase nada precisa disso.
 - Reel quase sempre é **Job A**; foto e carrossel quase sempre **Job B** (a capa do carrossel já gastou suas 6 palavras).
-- Keyword de CTA costuma alimentar automação de DM (ManyChat): a palavra precisa bater exatamente com a configurada e ser falada no Reel.
+- Keyword de CTA costuma alimentar automação de DM (mLabs): a palavra precisa bater exatamente com a configurada e ser falada no Reel.
 - Link: bio, 1º comentário ou DM. Nunca na legenda.
 - Alt text: campo "Configurações avançadas → Acessibilidade" ao publicar.
 

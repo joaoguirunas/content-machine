@@ -62,7 +62,7 @@ for i,c in enumerate(chunks):
     caps.append(dict(s=round(t0,3),e=round(t1,3),w=ws))
 html=open('tpl4.html').read()
 rep={'__SC__':json.dumps([dict(id=a,s=b,e=c,h=h,ov=o,dk=dk,st=st) for a,b,c,h,o,dk,st in SC]),'__CAPS__':json.dumps(caps,ensure_ascii=False),'__LAY__':json.dumps(LAY),'__ZOOMS__':json.dumps(Z),'__SWEEPS__':json.dumps(SWEEPS),'__NF__':str(round(TOT*25))}
-rep['__DS__']=os.environ.get('DS_DIR') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../design-system/project'))
+rep['__DS__']=os.environ.get('DS_DIR') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../brand/default'))
 for k,v in rep.items(): html=html.replace(k,v)
 html=html.replace("left:-1500px;width:1400px","left:-1900px;width:1700px").replace("SW.style.left=(-1500+eio(p)*(1500+1080+400)+0)+'px'","SW.style.left=(-1900+eio(p)*3480)+'px'")
 open('scene4.html','w').write(html)

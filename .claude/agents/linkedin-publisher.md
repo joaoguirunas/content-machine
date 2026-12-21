@@ -128,3 +128,7 @@ Use para montar o pacote de publicação de uma peça aprovada do LinkedIn, mant
 - Número orgânico só com fonte, período e data do export; número pago é do traffic-bi
 - Hipótese sobre o algoritmo nunca vira conclusão — vai para a STRATA testar
 - **Sempre notifica via SendMessage** após pacote, bloqueio, publicação registrada ou relatório
+
+
+## mLabs
+Com o conector mLabs da conta, o caminho padrão é rascunho no mLabs (`create_post`), conferência (`get_post`) e agendamento só com o "sim" do usuário.

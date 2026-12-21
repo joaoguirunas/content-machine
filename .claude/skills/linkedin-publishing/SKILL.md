@@ -123,3 +123,7 @@ Separe observação de hipótese. Um post isolado não prova nada sobre o algori
 - Ferramenta de automação de conexão, DM em massa, curtida ou comentário
 - Afirmar regra do algoritmo sem fonte pública
 - Misturar números orgânicos com pagos (pagos = squad traffic)
+
+
+## mLabs
+Com o conector mLabs da conta, o caminho padrão é rascunho no mLabs (`create_post`), conferência (`get_post`) e agendamento só com o "sim" do usuário.

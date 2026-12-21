@@ -79,6 +79,8 @@ Se o `CLAUDE.md` do projeto não contém a seção `## Smart-Memory Protocol`, i
 
 **F) Compactação automática (mecânica, sem confirmação):** se `WEIGH_STATUS=HEAVY` **ou** `WEIGH_ARCHIVABLE>0`, rodar `compact-memory.sh --mechanical-only` (só `mv` de stories done, notas `resolved`/`superseded` e TTL vencido — nada é reescrito nem apagado), ler `COMPACT_MOVED=<n>`, re-pesar (`--quiet`) e mostrar no painel `compactado: N arquivados`. A fase semântica (archivist, DIGEST acima do teto) continua só no `*compact`. Opt-out: `TEAM_OS_AUTO_COMPACT=0`. No CT (sem smart-memory) nada acontece. Detalhe → `reference/compact-flow.md`.
 
+**G) Painel do Content Machine** (só se existir `calendario/Reels/content-machine/servidor.py`): rodar `bash .claude/skills/team-os/scripts/painel.sh` e abrir o painel no navegador do app (`preview_start` com o nome `content-machine`, de `.claude/launch.json`, porta 8767). Sem navegador no app, mostrar a URL.
+
 ### Fase 3 — Objetivo (SEMPRE — nunca pular)
 
 Aguardar resposta do usuário. Se o usuário responder com objetivo claro → Fase 4.

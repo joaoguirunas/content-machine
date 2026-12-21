@@ -1,0 +1,21 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><style>
+html,body{margin:0;width:360px;height:640px;overflow:hidden;font-family:Inter,system-ui,sans-serif}
+#c{position:relative;width:360px;height:640px;background:#0B0D12;color:#F4F5F7}
+#c.tipo-claro{background:#F4F5F7;color:#0B0D12}
+#c.tipo-destaque{background:#26B5A4;color:#0B0D12}
+#f{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#g{position:absolute;inset:0;background:linear-gradient(to top,rgba(11,13,18,.95) 30%,rgba(11,13,18,0) 70%)}
+#b{position:absolute;left:28px;right:28px;bottom:120px}
+#k{font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px;opacity:.75}
+#t{font-size:42px;line-height:1.08;font-weight:600;letter-spacing:-.02em}
+em{font-style:normal;color:#26B5A4}.tipo-destaque em{color:#fff}.tipo-claro em{color:#0F7A6E}
+.conceitual #s{display:block}
+#s{display:none;position:absolute;left:120px;top:140px;width:120px;height:120px;color:#26B5A4}
+</style></head><body><div id="c"><svg id="s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M13 8l4 4-4 4"/></svg><div id="b"><div id="k"></div><div id="t"></div></div></div>
+<script>
+const q=new URLSearchParams(location.search),c=document.getElementById('c'),e=s=>s.replace(/[&<>]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[x]));
+c.className=q.get('estilo')||'tipo-escuro';
+if(c.className==='visual'&&q.get('foto')){const i=new Image();i.id='f';i.src=q.get('foto');const g=document.createElement('div');g.id='g';c.prepend(i,g)}
+let t=e((q.get('t')||'').replace(/\*/g,''));const em=e(q.get('em')||'');if(em)t=t.replace(em,'<em>'+em+'</em>');
+document.getElementById('t').innerHTML=t;document.getElementById('k').textContent=q.get('kicker')||'';
+</script></body></html>

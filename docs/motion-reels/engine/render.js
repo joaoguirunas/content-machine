@@ -1,6 +1,6 @@
 const puppeteer=require('puppeteer-core');const fs=require('fs');
 const mode=process.argv[2];
-(async()=>{const b=await puppeteer.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:'new',args:['--no-sandbox','--allow-file-access-from-files']});
+(async()=>{const b=await puppeteer.launch({executablePath:process.env.CHROME_PATH||['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/Applications/Chromium.app/Contents/MacOS/Chromium','/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(p=>fs.existsSync(p)),headless:'new',args:['--no-sandbox','--allow-file-access-from-files']});
 const p=await b.newPage();p.on('pageerror',e=>console.log('PAGEERR',e.message));p.on('console',m=>{if(m.type()==='error')console.log('CONSOLE',m.text())});
 await p.setViewport({width:1080,height:1920,deviceScaleFactor:1});
 await p.goto('file://'+process.cwd()+'/scene4.html');

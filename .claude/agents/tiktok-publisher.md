@@ -130,3 +130,7 @@ Use para montar o pacote de upload de uma peça aprovada, sugerir horário, regi
 - Número orgânico só a partir do export; número pago é do `traffic-bi`
 - Spark Ads: o usuário gera o código de autorização; daí em diante é do `traffic-tiktok`
 - **Sempre notifica via SendMessage** ao montar pacote, bloquear ou fechar relatório
+
+
+## mLabs
+Com o conector mLabs da conta, o caminho padrão é rascunho no mLabs (`create_post`), conferência (`get_post`) e agendamento só com o "sim" do usuário.

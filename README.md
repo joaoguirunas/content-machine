@@ -10,12 +10,15 @@ O repositório traz só o **método e as ferramentas**. Estratégias, pautas, m�
 - **Esteira de Reels em 12 colunas**: Roteiro, Áudio, Vídeo, Edição, Capa, Aprovação, Conteúdo Site, Automação, Reel de Teste, Reprovados, Promovidos e Publicados. Carrosséis e LinkedIn têm esteiras próprias.
 - **Contrato por etapa** (`calendario/Reels/pipeline/`): o painel grava um job; uma sessão do Claude (o "worker") executa a etapa pelos conectores MCP da sua conta e devolve o arquivo.
 - **Agentes, skills e hooks do Claude Code** (`.claude/`): squads de Instagram, LinkedIn, TikTok e YouTube, mais o `team-os` para orquestrar sessões em paralelo.
-- **Motor de edição por código** (`docs/motion-reels/engine/`).
+- **Motor de edição por código** (`docs/motion-reels/engine/`), motor de carrossel e de capa.
+- **Workers** para abrir uma sessão por etapa (`calendario/Reels/pipeline/SESSOES.md`).
+- **Regra de teste de gancho** configurável (`docs/REGRA-TESTE.md`).
 - **Smart-memory** (`docs/smart-memory/`): base de conhecimento em Markdown que as sessões leem e alimentam.
 
 ## Requisitos
 
-- macOS ou Linux (Windows é experimental) e **Python 3.9 ou mais novo**. O painel não instala nada.
+- macOS (Linux e Windows são experimentais) e **Python 3.9 ou mais novo**. O painel não instala nada.
+- Passo a passo completo (Node, ffmpeg, Whisper, numpy, Chrome e conectores): `docs/INSTALACAO.md`.
 - [Claude Code](https://claude.com/claude-code) para rodar os workers e os agentes (opcional se você só quer ver o painel).
 - Conectores MCP da sua conta para o que for usar: voz (ex.: ElevenLabs), avatar (ex.: HeyGen), imagem e agendador (ex.: mLabs). **Nenhuma chave de API fica neste repositório**; as ferramentas entram pelos conectores da sua conta.
 - `ffmpeg` se for gerar miniaturas e editar vídeo.
@@ -33,13 +36,15 @@ Abra `http://127.0.0.1:8767` (a porta vem de `painel.porta` no `config.json`; pa
 
 Sem `config.json` o painel usa o `config.example.json` e sobe com 3 cards fictícios. O exemplo vem com `painel.somente_leitura: true`: o painel só mostra, não move pasta nem grava job. Para usar de verdade, ponha `false` no seu `config.json`.
 
+Ao rodar `/team-os` no Claude Code, o painel sobe e abre sozinho.
+
 ## Estrutura
 
 | Caminho | O que é |
 |---|---|
 | `calendario/Reels/content-machine/` | Painel (`servidor.py`, `index.html`, `previa.html`, abas) e dados de exemplo (`conteudo.js`, `producao.js`). |
-| `calendario/Reels/pipeline/` | Contrato da fila (`FILA.md`) e um `WORKER.md` por etapa. |
-| `calendario/{Reels,Carrosséis,LinkedIn}/<N - Coluna>/` | Uma pasta por coluna; cada card é uma pasta dentro dela. Criadas pelo painel. |
+| `calendario/Reels/pipeline/` | Contrato da fila (`FILA.md`) e um `WORKER.md` por etapa (LinkedIn em `calendario/LinkedIn/pipeline/`). |
+| `calendario/{Reels,Carrosséis,LinkedIn}/<N - Coluna>/` | Uma pasta por coluna; cada card é uma pasta dentro dela. Os 3 cards de exemplo já vêm criados. |
 | `docs/exemplo/` | Roteiros fictícios dos cards de exemplo. |
 | `docs/motion-reels/` | Motor de edição por código e briefs de processo. |
 | `docs/smart-memory/` | Esqueleto da base de conhecimento. |
