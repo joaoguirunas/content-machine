@@ -1,4 +1,5 @@
 #!/bin/bash
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) . "$(dirname "$0")/../../../.claude/hooks/lib/windows.sh" ;; esac
 # Edição de Reel por código — pipeline completo.
 # uso: build.sh <video-heygen-ou-gravado.mp4> <textos.json> <saida.mp4> [pasta-de-trabalho]
 # opcional: TEMPLATE=<cenas.html> GEN=<gen.py> (por reel, ver reels/<reel>/)

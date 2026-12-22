@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) . "$(dirname "$0")/lib/windows.sh" ;; esac
 # .claude/hooks/guard-smart-memory-read.sh
 # PreToolUse hook (matcher "Read|Grep|Glob|Bash") — freio do protocolo "buscar em vez de ler"
 # da smart-memory (L0 → L1 → L2). É um freio, não uma garantia: pega os caminhos comuns
@@ -204,7 +205,7 @@ def count_l2(rel, what):
 
 # ── Read ────────────────────────────────────────────────────────────────────
 if tool == "Read":
-    fp = ti.get("file_path", "") or ""
+    fp = (ti.get("file_path", "") or "").replace(chr(92), "/")
     rel = rel_of(fp)
     if rel is None:
         print("OK"); sys.exit(0)
@@ -217,9 +218,9 @@ if tool == "Read":
 
 # ── Grep / Glob (ferramentas nativas) ───────────────────────────────────────
 if tool in ("Grep", "Glob"):
-    gpath = ti.get("path", "") or ""
+    gpath = (ti.get("path", "") or "").replace(chr(92), "/")
     gpat = ti.get("pattern", "") or ""
-    gglob = ti.get("glob", "") or ""
+    gglob = (ti.get("glob", "") or "").replace(chr(92), "/")
     gpath = gpath if isinstance(gpath, str) else ""
     gpat = gpat if isinstance(gpat, str) else ""
     gglob = gglob if isinstance(gglob, str) else ""

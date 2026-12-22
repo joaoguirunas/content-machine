@@ -1,3 +1,11 @@
+# Windows: UTF-8 no terminal e ferramentas fora do PATH (no Mac e no Linux não faz nada)
+import os as _os, sys as _sys
+if _os.name == "nt":
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '..', 'scripts', 'windows'))
+    try:
+        import cm_windows  # noqa: F401
+    except ImportError:
+        pass
 import numpy as np,json,wave
 SR=44100; rng=np.random.default_rng(11)
 def ex(n,k): return np.exp(-np.arange(n)/SR*k)
@@ -29,7 +37,7 @@ def zap():
 def swell(d=1.0):
     n=int(d*SR); x=rng.standard_normal(n); y=lp(x,.02)*8; y=y*np.linspace(0,1,n)**2.2; return y/np.max(np.abs(y))
 S={'pop':(tap(),.16),'tick':(tick(),.10),'ding':(chime(),.13),'thud':(thud(),.34),'whoosh':(swish(),.12),'zap':(zap(),.17),'swell':(swell(),.11)}
-ev=json.load(open('events.json')); plan=json.load(open('plan.json'))
+ev=json.load(open('events.json', encoding="utf-8")); plan=json.load(open('plan.json', encoding="utf-8"))
 for b in plan['SWEEPS']: ev.append(dict(t=b-0.22,k='whoosh'))
 prev=plan['LAY'][0][2]
 for t,_,r in plan['LAY'][1:]:

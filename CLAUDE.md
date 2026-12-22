@@ -16,6 +16,10 @@ Nunca commitar segredos: `.env*`, chaves, tokens, `.mcp.json` com credenciais, `
 
 O que é específico de quem usa vive em `config.json` (ignorado pelo Git; modelo em `config.example.json`): marca, handle, voz, avatar, canais e porta. Nunca escreva ID de voz, ID de avatar, perfil, handle ou caminho absoluto em WORKER, script ou documentação: leia da configuração.
 
+## Windows (experimental, sem teste em Windows até agora)
+
+No Windows, siga a seção Windows de `docs/INSTALACAO.md`: onde os documentos dizem `python3`, use `py -3`; rode os `.sh` no Git Bash; confira o ambiente com `py -3 scripts/windows/preparar.py`. Os hooks e o `/team-os` usam o Git Bash do Git for Windows (requisito); se algo falhar, use o painel e os workers direto e registre o erro.
+
 ## Escopo
 
 `calendario/` (painel, esteiras e pipeline), `docs/` (motor de edição, exemplos, memória), `brand/` (marca) e `.claude/` (hooks, agentes, skills e `team-os`).

@@ -5,6 +5,14 @@ em trecho curto), imprime o texto de cada um e sinaliza:
   - sequência repetida dentro do trecho ou entre trechos vizinhos (n-grama >=3, ou bigrama com 4+ letras no total, em janela de 12 palavras);
   - trecho que termina/começa colado em outro (<0,12 s) sem pausa.
 uso: checkrep.py <raw.wav> <cortes.json> [pasta-tmp]   (roda whisper pelo semáforo)"""
+# Windows: UTF-8 no terminal e ferramentas fora do PATH (no Mac e no Linux não faz nada)
+import os as _os, sys as _sys
+if _os.name == "nt":
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '..', 'scripts', 'windows'))
+    try:
+        import cm_windows  # noqa: F401
+    except ImportError:
+        pass
 import sys, json, os, re, subprocess, unicodedata
 raw, cj = sys.argv[1], sys.argv[2]
 tmp = sys.argv[3] if len(sys.argv) > 3 else os.path.join(os.path.dirname(os.path.abspath(raw)), 'chk')
@@ -13,13 +21,13 @@ ENG = os.path.dirname(os.path.abspath(__file__))
 def norm(w):
     w = unicodedata.normalize('NFD', w.lower()); w = ''.join(c for c in w if not unicodedata.combining(c))
     return re.sub(r'[^a-z0-9]', '', w)
-cuts = json.load(open(cj)); texts = []
+cuts = json.load(open(cj, encoding="utf-8")); texts = []
 for i, (a, b) in enumerate(cuts):
     wav = f'{tmp}/c{i:02d}.wav'
     subprocess.check_call(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-ss', str(a), '-t', str(b - a), '-i', raw, '-ac', '1', '-ar', '16000', wav])
-    subprocess.call(['bash', f'{ENG}/lock.sh', 'whisper', '1', '--', 'whisper', wav, '--language', 'pt', '--model', 'medium',
+    subprocess.call([os.environ.get('CM_BASH', 'bash'), f'{ENG}/lock.sh'.replace(os.sep, '/'), 'whisper', '1', '--', 'whisper', wav, '--language', 'pt', '--model', 'medium',
                      '--condition_on_previous_text', 'False', '--output_format', 'txt', '--output_dir', tmp], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    t = open(f'{tmp}/c{i:02d}.txt').read().strip()
+    t = open(f'{tmp}/c{i:02d}.txt', encoding="utf-8").read().strip()
     texts.append(t); print(f'[{i+1:02d}] {a:.2f}-{b:.2f}  {t}')
 flags = []
 W = [[x for x in map(norm, t.split()) if x] for t in texts]
@@ -46,7 +54,7 @@ print('\n'.join(flags) if flags else 'nenhuma repetição detectada')
 print('\n== BORDAS (dB nos 80 ms fora do corte; > -38 = suspeito de palavra cortada) ==')
 def level(t0, dur):
     t0 = max(0, t0)
-    r = subprocess.run(['ffmpeg', '-hide_banner', '-ss', str(t0), '-t', str(dur), '-i', raw, '-af', 'volumedetect', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    r = subprocess.run(['ffmpeg', '-hide_banner', '-ss', str(t0), '-t', str(dur), '-i', raw, '-af', 'volumedetect', '-f', 'null', '-'], capture_output=True, text=True, encoding="utf-8", errors="replace").stderr
     m = re.search(r'mean_volume: (-?[\d.]+)', r); return float(m.group(1)) if m else -99
 for i, (a, b) in enumerate(cuts):
     la, lb = level(a - 0.08, 0.08), level(b, 0.08)

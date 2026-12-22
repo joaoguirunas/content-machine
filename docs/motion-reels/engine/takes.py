@@ -4,9 +4,17 @@ uso:
   takes.py view  <raw.json>                    -> imprime a fala com tempos, pausas e palavras duvidosas (para escolher takes)
   takes.py cut   <raw.mov> <cortes.json> <saida.mp4>   -> monta o pré-edit (1920x1080, 25 fps, cortes secos)
 cortes.json = [[inicio_s, fim_s], ...] na ordem final (ex.: [[3.3, 16.4]] ou vários trechos de takes diferentes)."""
+# Windows: UTF-8 no terminal e ferramentas fora do PATH (no Mac e no Linux não faz nada)
+import os as _os, sys as _sys
+if _os.name == "nt":
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '..', 'scripts', 'windows'))
+    try:
+        import cm_windows  # noqa: F401
+    except ImportError:
+        pass
 import sys,json,subprocess
 def view(p):
-    d=json.load(open(p))
+    d=json.load(open(p, encoding="utf-8"))
     for s in d['segments']:
         print(f"[{s['start']:.2f}-{s['end']:.2f}]"); prev=None; out=[]
         for w in s['words']:
@@ -16,7 +24,7 @@ def view(p):
             out.append(f"{f}{w['word'].strip()}@{w['start']:.1f}"); prev=w['end']
         print('  '+' '.join(out))
 def cut(raw,cl,out):
-    cuts=json.load(open(cl)); n=len(cuts); parts=[]; ins=''
+    cuts=json.load(open(cl, encoding="utf-8")); n=len(cuts); parts=[]; ins=''
     for i,(a,b) in enumerate(cuts):
         d=b-a
         parts.append(f"[0:v]trim=start={a}:end={b},setpts=PTS-STARTPTS,fps=25,scale=1920:1080,setsar=1[v{i}]")

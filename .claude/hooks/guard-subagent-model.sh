@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) . "$(dirname "$0")/lib/windows.sh" ;; esac
 # .claude/hooks/guard-subagent-model.sh
 # PreToolUse hook (matcher "Agent|Task") — evita `fork` em sessão Opus.
 #

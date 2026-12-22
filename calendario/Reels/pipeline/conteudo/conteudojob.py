@@ -16,6 +16,14 @@ com o card: é achada pelo id (Reels/[1-9] - */DD-PALAVRA/) a cada leitura e gra
 Opções globais: --raiz CAMINHO e --reels PASTA. Teste sempre com --raiz de uma pasta de teste.
 Não lê nem imprime credenciais.
 """
+# Windows: UTF-8 no terminal e ferramentas fora do PATH (no Mac e no Linux não faz nada)
+import os as _os, sys as _sys
+if _os.name == "nt":
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '..', '..', 'scripts', 'windows'))
+    try:
+        import cm_windows  # noqa: F401
+    except ImportError:
+        pass
 import argparse, json, os, sys, time
 from pathlib import Path
 

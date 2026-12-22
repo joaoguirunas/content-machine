@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) . "$(dirname "$0")/lib/windows.sh" ;; esac
 # .claude/hooks/context-watch.sh
 # Aviso de contexto grande / sessão longa. Eventos: UserPromptSubmit, PostToolUse e TaskCompleted
 # (registrados no .claude/settings.json pelo ensure-settings.sh). Rodada autônoma longa não tem

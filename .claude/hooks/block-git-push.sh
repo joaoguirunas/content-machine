@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) . "$(dirname "$0")/lib/windows.sh" ;; esac
 # .claude/hooks/block-git-push.sh
 # PreToolUse hook — bloqueia git push em todo agente com Bash exceto os devops.
 # Referenciado inline no frontmatter (campo `hooks:`) de cada agente implementer.

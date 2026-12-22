@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) . "$(dirname "$0")/lib/windows.sh" ;; esac
 # .claude/hooks/block-worktree.sh
 # PreToolUse hook — garantia dura: nenhum trabalho em git worktree neste projeto.
 # Registrado no .claude/settings.json do projeto com dois matchers:

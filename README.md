@@ -17,7 +17,8 @@ O repositório traz só o **método e as ferramentas**. Estratégias, pautas, m�
 
 ## Requisitos
 
-- macOS (Linux e Windows são experimentais) e **Python 3.9 ou mais novo**. O painel não instala nada.
+- macOS e **Python 3.9 ou mais novo**. O painel não instala nada. Linux é experimental.
+- **Windows: experimental** (Windows 10/11 nativo, sem WSL; Git for Windows é requisito). Ainda não foi testado em Windows. Passo a passo e o que foi testado: seção Windows de `docs/INSTALACAO.md`.
 - Passo a passo completo (Node, ffmpeg, Whisper, numpy, Chrome e conectores): `docs/INSTALACAO.md`.
 - [Claude Code](https://claude.com/claude-code) para rodar os workers e os agentes (opcional se você só quer ver o painel).
 - Conectores MCP da sua conta para o que for usar: voz (ex.: ElevenLabs), avatar (ex.: HeyGen), imagem e agendador (ex.: mLabs). **Nenhuma chave de API fica neste repositório**; as ferramentas entram pelos conectores da sua conta.
@@ -50,6 +51,7 @@ Ao rodar `/team-os` no Claude Code, o painel sobe e abre sozinho.
 | `docs/smart-memory/` | Esqueleto da base de conhecimento. |
 | `brand/default/` | Marca neutra (tokens, símbolo). Troque pela sua. |
 | `.claude/` | Agentes, skills, hooks e `team-os`. |
+| `scripts/windows/` | Ajustes, conferência de ambiente e teste rápido para Windows (experimental). |
 | `config.example.json` | Modelo de configuração (copie para `config.json`). |
 
 ## Seu conteúdo fica fora do Git

@@ -11,6 +11,14 @@ Grava na pasta do post (o anterior vai para historico/finalizacao-AAAAMMDD-HHMMS
   conferencia.txt         cada conferência feita, com o valor medido
 Nada é publicado: o usuário posta na mão, pelo app.
 """
+# Windows: UTF-8 no terminal e ferramentas fora do PATH (no Mac e no Linux não faz nada)
+import os as _os, sys as _sys
+if _os.name == "nt":
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '..', '..', 'scripts', 'windows'))
+    try:
+        import cm_windows  # noqa: F401
+    except ImportError:
+        pass
 import argparse
 import datetime as dt
 import json
@@ -116,7 +124,7 @@ def finalizar_em(pasta, tmp, raiz=None, job=None):
         else:
             w, h, d, fps = probe(v)
             info = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,codec_name,pix_fmt,sample_rate", "-of", "json", str(v)],
-                                  capture_output=True, text=True).stdout
+                                  capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
             st = json.loads(info).get("streams", [])
             vc = next((s for s in st if s.get("codec_type") == "video"), {})
             ac = next((s for s in st if s.get("codec_type") == "audio"), {})

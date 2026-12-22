@@ -1,10 +1,10 @@
 const puppeteer=require('puppeteer-core');const fs=require('fs');
 const mode=process.argv[2];
-(async()=>{const b=await puppeteer.launch({executablePath:process.env.CHROME_PATH||['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/Applications/Chromium.app/Contents/MacOS/Chromium','/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(p=>fs.existsSync(p)),headless:'new',args:['--no-sandbox','--allow-file-access-from-files']});
+(async()=>{const b=await puppeteer.launch({executablePath:process.env.CHROME_PATH||['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/Applications/Chromium.app/Contents/MacOS/Chromium','/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser',...(process.platform === 'win32' ? [ ...(process.env.PATH || '').split(';').filter(Boolean).map(d => d + '\\chrome.exe'), ...['ProgramFiles', 'ProgramFiles(x86)', 'LOCALAPPDATA'].filter(v => process.env[v]).map(v => process.env[v] + '\\Google\\Chrome\\Application\\chrome.exe'), ] : [])].find(p=>fs.existsSync(p)),headless:'new',args:['--no-sandbox','--allow-file-access-from-files']});
 const p=await b.newPage();p.on('pageerror',e=>console.log('PAGEERR',e.message));p.on('console',m=>{if(m.type()==='error')console.log('CONSOLE',m.text())});
 await p.setViewport({width:1080,height:1920,deviceScaleFactor:1});
-await p.goto('file://'+process.cwd()+'/scene4.html');
-await p.evaluate(d=>{window.FRDIR=d},process.cwd()+'/src');
+await p.goto(require('url').pathToFileURL(require('path').resolve('scene4.html')).href);
+await p.evaluate(d=>{window.FRDIR=d},(process.platform==='win32'?'/'+process.cwd().replace(/\\/g,'/'):process.cwd())+'/src');
 await p.evaluate(async()=>{await init()});
 if(mode==='events'){const ev=await p.evaluate(()=>getEvents());fs.writeFileSync('events.json',JSON.stringify(ev));console.log(ev.length,'events');await b.close();return}
 if(mode==='test'){fs.mkdirSync('test',{recursive:true});

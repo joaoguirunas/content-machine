@@ -1,4 +1,5 @@
 #!/bin/bash
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) . "$(dirname "$0")/../../../.claude/hooks/lib/windows.sh" ;; esac
 # Final: cenas -> eventos -> sons -> render -> montagem (alta + leve).
 # uso: finish.sh <pasta-de-trabalho> <saida.mp4> <textos.json> <template.html> <gen.py> [workers=4]
 # pré: prep.sh já rodou na pasta de trabalho (a.json, src/, src.mp4)

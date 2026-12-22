@@ -1,11 +1,19 @@
+# Windows: UTF-8 no terminal e ferramentas fora do PATH (no Mac e no Linux não faz nada)
+import os as _os, sys as _sys
+if _os.name == "nt":
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '..', 'scripts', 'windows'))
+    try:
+        import cm_windows  # noqa: F401
+    except ImportError:
+        pass
 import json,re,difflib,unicodedata,os,subprocess
 TX=os.environ['TEXTOS']  # json {s01:'frase',...} = texto EXATO falado (pra/tá), na ordem
 def norm(w):
     w=unicodedata.normalize('NFD',w.lower()); w=''.join(c for c in w if not unicodedata.combining(c)); w=re.sub(r'[^a-z0-9]','',w)
     return {'para':'pra','esta':'ta','estou':'to','cloud':'claude','ira':'ia'}.get(w,w)
-d=json.load(open('a.json'))
+d=json.load(open('a.json', encoding="utf-8"))
 ww=[x for s in d['segments'] for x in s['words'] if norm(x['word'])]
-tx=json.load(open(TX)); keys=sorted(tx)
+tx=json.load(open(TX, encoding="utf-8")); keys=sorted(tx)
 sw=[];sid=[]
 for k in keys:
     for w in tx[k].split(): sw.append(w); sid.append(k)
@@ -60,11 +68,11 @@ for i,c in enumerate(chunks):
         if k: used=True
         ws.append(dict(t=re.sub(r'[.,;:]+$','',x['w']),s=round(x['s']-0.03,3),k=k))
     caps.append(dict(s=round(t0,3),e=round(t1,3),w=ws))
-html=open('tpl4.html').read()
+html=open('tpl4.html', encoding="utf-8").read()
 rep={'__SC__':json.dumps([dict(id=a,s=b,e=c,h=h,ov=o,dk=dk,st=st) for a,b,c,h,o,dk,st in SC]),'__CAPS__':json.dumps(caps,ensure_ascii=False),'__LAY__':json.dumps(LAY),'__ZOOMS__':json.dumps(Z),'__SWEEPS__':json.dumps(SWEEPS),'__NF__':str(round(TOT*25))}
 rep['__DS__']=os.environ.get('DS_DIR') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../brand/default'))
 for k,v in rep.items(): html=html.replace(k,v)
 html=html.replace("left:-1500px;width:1400px","left:-1900px;width:1700px").replace("SW.style.left=(-1500+eio(p)*(1500+1080+400)+0)+'px'","SW.style.left=(-1900+eio(p)*3480)+'px'")
-open('scene4.html','w').write(html)
-json.dump(dict(SC=SC,LAY=LAY,SWEEPS=SWEEPS),open('plan.json','w'))
+open('scene4.html','w', encoding="utf-8").write(html)
+json.dump(dict(SC=SC,LAY=LAY,SWEEPS=SWEEPS),open('plan.json','w', encoding="utf-8"))
 print(len(caps),'legendas');print([(a,round(b,1),round(c,1)) for a,b,c,*_ in SC])

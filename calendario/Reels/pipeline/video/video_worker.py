@@ -30,6 +30,14 @@ Regras do FILA.md respeitadas: so pega job pendente; escreve o job inteiro
 via .tmp + rename; mantem os outros campos (inclusive _entrada_ts); nunca
 sobrescreve arquivo existente; pronto so se o arquivo de saida existir.
 """
+# Windows: UTF-8 no terminal e ferramentas fora do PATH (no Mac e no Linux não faz nada)
+import os as _os, sys as _sys
+if _os.name == "nt":
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '..', '..', 'scripts', 'windows'))
+    try:
+        import cm_windows  # noqa: F401
+    except ImportError:
+        pass
 import argparse
 import json
 import os
@@ -166,7 +174,7 @@ def sondar(path):
     r = subprocess.run(
         ["ffprobe", "-v", "error", "-print_format", "json", "-show_streams",
          "-show_format", str(path)],
-        capture_output=True, text=True)
+        capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0:
         raise ValueError(f"ffprobe nao leu o arquivo: {r.stderr.strip()[:200]}")
     d = json.loads(r.stdout)
@@ -323,7 +331,7 @@ def cmd_finalizar(args):
     cmd = ["ffmpeg", "-v", "error", "-y", "-i", str(bruto), "-t", f"{DURACAO_S}",
            "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "16",
            "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(tmp)]
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0 or not tmp.exists():
         if tmp.exists():
             tmp.unlink()

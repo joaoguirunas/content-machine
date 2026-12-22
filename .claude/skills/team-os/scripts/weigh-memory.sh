@@ -238,7 +238,7 @@ jd() { # YYYY-MM-DD → dia juliano (aritmética pura, portátil)
   printf '%s' "$1" | awk -F- '{ a=int((14-$2)/12); y=$1+4800-a; m=$2+12*a-3;
     print $3+int((153*m+2)/5)+365*y+int(y/4)-int(y/100)+int(y/400)-32045 }'
 }
-file_mtime() { stat -f %m "$1" 2>/dev/null || stat -c %Y "$1" 2>/dev/null || echo 0; }
+file_mtime() { stat -c %Y "$1" 2>/dev/null || stat -f %m "$1" 2>/dev/null || echo 0; }
 HAVE_GIT=0
 git -C "$TARGET" rev-parse --is-inside-work-tree >/dev/null 2>&1 && HAVE_GIT=1
 TODAY_JD="$(jd "$TODAY")"

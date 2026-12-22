@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) . "$(dirname "$0")/lib/windows.sh" ;; esac
 # .claude/hooks/check-social-progress.sh
 # TaskCompleted hook — quality gate de publicação de conteúdo social (todas as plataformas).
 # Exit 2 NEGA a conclusão (a task volta a in_progress e o teammate recebe o stderr).

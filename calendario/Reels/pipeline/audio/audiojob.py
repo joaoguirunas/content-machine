@@ -21,6 +21,14 @@ Opções globais: --raiz CAMINHO (raiz do projeto) e --reels PASTA (relativa à 
 Teste sempre com --raiz de uma pasta de teste.
 Nada aqui chama ElevenLabs. Nunca imprime credenciais (não lê nenhuma).
 """
+# Windows: UTF-8 no terminal e ferramentas fora do PATH (no Mac e no Linux não faz nada)
+import os as _os, sys as _sys
+if _os.name == "nt":
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '..', '..', 'scripts', 'windows'))
+    try:
+        import cm_windows  # noqa: F401
+    except ImportError:
+        pass
 import argparse, json, os, subprocess, sys, tempfile, time, urllib.request
 from pathlib import Path
 
@@ -173,7 +181,7 @@ def cmd_baixar(a):
 
 def duracao(path):
     r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
-                        "-of", "default=nw=1:nk=1", str(path)], capture_output=True, text=True)
+                        "-of", "default=nw=1:nk=1", str(path)], capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0:
         return None, r.stderr.strip()[:200]
     try:

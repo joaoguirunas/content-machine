@@ -1,0 +1,28 @@
+# Teste de fumaça no Windows (runner do GitHub). Só testa: sem segredos, sem deploy, permissão de leitura.
+# Não substitui o teste num computador real (app do Claude, contas conectadas, /team-os).
+name: windows-fumaca
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  fumaca:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: ffmpeg
+        run: choco install ffmpeg -y --no-progress
+      - name: bibliotecas
+        run: python -m pip install numpy pillow openai-whisper
+      - name: teste de fumaça
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/windows/testar_windows.ps1

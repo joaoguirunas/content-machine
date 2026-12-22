@@ -17,6 +17,14 @@ Cada sessão usa a sua etapa, para uma não pegar o job da outra:
 Sem --etapa, vale para as duas (comportamento antigo).
 Etapas em producao.js: roteiro, imagens, edicao (3 - Produção), finalizacao (4 - Finalização), finalizado, publicado.
 """
+# Windows: UTF-8 no terminal e ferramentas fora do PATH (no Mac e no Linux não faz nada)
+import os as _os, sys as _sys
+if _os.name == "nt":
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '..', '..', 'scripts', 'windows'))
+    try:
+        import cm_windows  # noqa: F401
+    except ImportError:
+        pass
 import argparse
 import datetime as dt
 import glob

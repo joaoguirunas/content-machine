@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) . "$(dirname "$0")/lib/windows.sh" ;; esac
 # .claude/hooks/check-story-progress.sh
 # TaskCompleted hook — quality gate de fechamento de tasks de story.
 # Exit 2 NEGA a conclusão (a task volta a in_progress e o teammate recebe o stderr).

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) . "$(dirname "$0")/lib/windows.sh" ;; esac
 # .claude/hooks/guard-media-in-memory.sh
 # PreToolUse hook (matcher "Write|Bash") — mídia fora da smart-memory.
 # Bloqueia (exit 2) gravar/mover/copiar áudio, vídeo, imagem ou zip para docs/smart-memory/ e sugere
@@ -24,7 +25,7 @@ MEDIA = re.compile(r"\.%s(?![A-Za-z0-9])" % EXT, re.I)
 SM = "docs/smart-memory/"
 tool = d.get("tool_name")
 if tool == "Write" or (tool is None and "file_path" in ti):
-    p = str(ti.get("file_path") or "")
+    p = str(ti.get("file_path") or "").replace(chr(92), "/")
     if SM in p and MEDIA.search(p.rsplit("/", 1)[-1]):
         print("BLOCK:" + p); sys.exit(0)
     print("OK"); sys.exit(0)

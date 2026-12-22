@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) . "$(dirname "$0")/lib/windows.sh" ;; esac
 # .claude/hooks/guard-push-branch.sh
 # PreToolUse hook (Bash) para agentes devops — push permitido só na main/master.
 #

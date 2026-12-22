@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) . "$(dirname "$0")/lib/windows.sh" ;; esac
 # .claude/hooks/guard-message-size.sh
 # PreToolUse hook (matcher "SendMessage") — garantia dura de "mensagem curta entre agentes".
 # Registrado no .claude/settings.json pelo ensure-settings.sh.

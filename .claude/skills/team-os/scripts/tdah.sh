@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) . "$(dirname "$0")/../../../hooks/lib/windows.sh" ;; esac
 # .claude/skills/team-os/scripts/tdah.sh
 # Liga, desliga e mostra o modo TDAH do team-os (respostas curtas, ação primeiro, sem jargão).
 #

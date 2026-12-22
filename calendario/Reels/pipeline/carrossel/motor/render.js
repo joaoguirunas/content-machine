@@ -14,6 +14,10 @@ const CHROME = process.env.CHROME_PATH || [
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   '/Applications/Chromium.app/Contents/MacOS/Chromium',
   '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
+  ...(process.platform === 'win32' ? [
+    ...(process.env.PATH || '').split(';').filter(Boolean).map(d => d + '\\chrome.exe'),
+    ...['ProgramFiles', 'ProgramFiles(x86)', 'LOCALAPPDATA'].filter(v => process.env[v]).map(v => process.env[v] + '\\Google\\Chrome\\Application\\chrome.exe'),
+  ] : []),
 ].find(p => fs.existsSync(p));
 if (!CHROME) { console.error('Chrome não encontrado (defina CHROME_PATH)'); process.exit(2); }
 

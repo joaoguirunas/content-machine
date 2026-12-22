@@ -1,4 +1,6 @@
 .claude
+.gitattributes
+.github
 .gitignore
 CLAUDE.md
 LICENSE
@@ -8,3 +10,4 @@ brand
 calendario
 config.example.json
 docs
+scripts

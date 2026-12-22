@@ -1,0 +1,3 @@
+# Fim de linha LF em qualquer sistema: no Windows o CRLF quebra os scripts de shell e a leitura de frontmatter.
+* text=auto eol=lf
+*.sh text eol=lf

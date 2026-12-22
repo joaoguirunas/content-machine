@@ -27,6 +27,7 @@ done
 [ -n "$TARGET" ] || TARGET=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
 TARGET=$(cd "$TARGET" 2>/dev/null && pwd) || { echo "ERROR=uso|--target inexistente"; exit 2; }
 if [ -z "$MEMDIR" ]; then
+  case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) TARGET=$(cygpath -w "$TARGET") ;; esac
   slug=$(printf '%s' "$TARGET" | sed 's/[^A-Za-z0-9]/-/g')
   MEMDIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/$slug/memory"
 fi

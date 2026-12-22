@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) . "$(dirname "$0")/lib/windows.sh" ;; esac
 # .claude/hooks/task-quality.sh
 # TaskCreated hook — quality gate de criação de tasks (Agent Teams).
 # Exit 2 NEGA a criação da task (feedback via stderr); exit 0 permite.

@@ -60,7 +60,7 @@ if [ "$OS" = "Darwin" ]; then
 else
   CORES="$(nproc 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || echo 1)"
   TOTAL_B="$(awk '/^MemTotal:/ {print $2*1024}' /proc/meminfo 2>/dev/null || echo 0)"
-  AVAIL_B="$(awk '/^MemAvailable:/ {print $2*1024}' /proc/meminfo 2>/dev/null || echo 0)"
+  AVAIL_B="$(awk '/^MemAvailable:/ {a=$2} /^MemFree:/ {f=$2} END{print (a?a:f)*1024}' /proc/meminfo 2>/dev/null || echo 0)"
   SWAP_B="$(awk '/^SwapTotal:/ {t=$2} /^SwapFree:/ {f=$2} END{print (t-f)*1024}' /proc/meminfo 2>/dev/null || echo 0)"
   LOAD="$(awk '{print $1}' /proc/loadavg 2>/dev/null)"
 fi

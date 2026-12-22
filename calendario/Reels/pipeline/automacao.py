@@ -6,6 +6,14 @@ Lê:    o roteiro (KANBAN_ROTEIRO, ou docs/smart-memory/.../roteiros/reel-DD-PAL
 Grava: automacao.md na pasta do card
 Não chama API nenhuma: a sessão de automação cria o fluxo pelo conector mLabs (/instagram-dm-flows).
 """
+# Windows: UTF-8 no terminal e ferramentas fora do PATH (no Mac e no Linux não faz nada)
+import os as _os, sys as _sys
+if _os.name == "nt":
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '..', 'scripts', 'windows'))
+    try:
+        import cm_windows  # noqa: F401
+    except ImportError:
+        pass
 import glob, os, re, sys, time
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

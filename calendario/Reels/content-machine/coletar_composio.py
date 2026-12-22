@@ -16,6 +16,14 @@
 - Erros: mensagem clara em stderr e código de saída 1 (o coleta.txt anterior fica intacto).
 Uso: COMPOSIO_API_KEY=... python3 coletar_composio.py
 """
+# Windows: UTF-8 no terminal e ferramentas fora do PATH (no Mac e no Linux não faz nada)
+import os as _os, sys as _sys
+if _os.name == "nt":
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '..', 'scripts', 'windows'))
+    try:
+        import cm_windows  # noqa: F401
+    except ImportError:
+        pass
 import os, re, sys, json, shutil, datetime, subprocess, urllib.request, urllib.error
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -25,7 +33,8 @@ CONTA = os.environ.get("COMPOSIO_IG_CONTA", "<SUA_CONTA_COMPOSIO>")
 USER_ID = os.environ.get("COMPOSIO_USER_ID", "")        # opcional: se a conta exigir user_id além do connected_account_id
 DIAS = 30
 MINIATURAS = os.path.join(AQUI, "dados", "miniaturas")
-FFMPEG = "/opt/homebrew/bin/ffmpeg"
+FFMPEG = (os.environ.get("FFMPEG_PATH") or __import__("shutil").which("ffmpeg")
+          or next((p for p in ("/opt/homebrew/bin/ffmpeg", "/usr/local/bin/ffmpeg") if os.path.exists(p)), "ffmpeg"))
 
 def baixar_miniatura(m, tipo, code):
     """Só leitura no Instagram: baixa a imagem pública da mídia. Nunca levanta exceção (a coleta não pode cair por causa disso)."""

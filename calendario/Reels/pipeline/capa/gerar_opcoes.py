@@ -2,7 +2,15 @@
 Uso: python3 gerar_opcoes.py opcoes.json [id ...]
 opcoes.json: {"12-EXEMPLO": {"texto": "3 atalhos que poupam tempo", "destaque": "poupam tempo", "kicker": "Exemplo",
                "foto": "foto.jpg (opcional, na pasta do card)", "padrao": "B"}}"""
-import glob, json, os, shutil, subprocess, sys, urllib.parse
+# Windows: UTF-8 no terminal e ferramentas fora do PATH (no Mac e no Linux não faz nada)
+import os as _os, sys as _sys
+if _os.name == "nt":
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '..', '..', 'scripts', 'windows'))
+    try:
+        import cm_windows  # noqa: F401
+    except ImportError:
+        pass
+import glob, json, os, shutil, subprocess, sys, tempfile, urllib.parse
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
@@ -13,6 +21,9 @@ ESTILOS = {"A": "visual", "B": "tipo-escuro", "C": "tipo-destaque", "D": "tipo-c
 def chrome():
     c = [os.environ.get("CHROME_PATH"), "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
          "/Applications/Chromium.app/Contents/MacOS/Chromium"] + [shutil.which(n) for n in ("google-chrome", "chromium", "chromium-browser")]
+    if os.name == "nt":
+        c += [shutil.which("chrome")] + [os.path.join(os.environ[v], "Google", "Chrome", "Application", "chrome.exe")
+                                         for v in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA") if os.environ.get(v)]
     achado = next((p for p in c if p and os.path.exists(p)), None)
     if not achado:
         sys.exit("Chrome não encontrado (defina CHROME_PATH)")
@@ -39,7 +50,9 @@ def main():
                  "foto": foto.as_uri() if foto and foto.exists() else ""}
             saida = pasta / f"capa-{letra}.png"
             tmp = pasta / f"capa-{letra}.part.png"
-            subprocess.run([exe, "--headless=new", "--disable-gpu", "--allow-file-access-from-files", "--hide-scrollbars",
+            # Windows: perfil próprio, senão o Chrome já aberto recebe o pedido e não grava nada
+            perfil = ["--user-data-dir=" + tempfile.mkdtemp(prefix="cm-capa-chrome-")] if os.name == "nt" else []
+            subprocess.run([exe, *perfil, "--headless=new", "--disable-gpu", "--allow-file-access-from-files", "--hide-scrollbars",
                             "--force-device-scale-factor=3", "--window-size=360,640", "--virtual-time-budget=3000",
                             f"--screenshot={tmp}", (AQUI / "kv" / "render.html").as_uri() + "?" + urllib.parse.urlencode(q)],
                            capture_output=True, timeout=90)

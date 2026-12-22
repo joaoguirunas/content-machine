@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) . "$(dirname "$0")/lib/windows.sh" ;; esac
 # .claude/hooks/check-memory-write.sh
 # TaskCompleted hook — lembrete de gravar na smart-memory ao fechar task de teammate.
 # Exit 2 NEGA a conclusão 1 vez por task (stderr vai ao teammate); a 2ª tentativa passa (fail-open).

@@ -1,4 +1,5 @@
 #!/bin/bash
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) . "$(dirname "$0")/../../../hooks/lib/windows.sh" ;; esac
 # ensure-settings.sh — team-os
 # Garante as chaves mínimas de Agent Teams no .claude/settings.json do PROJETO.
 # Idempotente: SÓ ADICIONA o que falta — nunca duplica, nunca remove, nunca

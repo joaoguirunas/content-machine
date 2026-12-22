@@ -8,6 +8,14 @@ Uso: python3 -I session-cost.py [--project <pasta>] [--session <id>] [--days N] 
 Formato desconhecido/ilegivel -> COST_STATUS=UNAVAILABLE e exit 0 (nunca derruba quem chama).
 Precos: ../reference/precos-modelos.json (estimativa; editavel).
 """
+# Windows: UTF-8 no terminal e ferramentas fora do PATH (no Mac e no Linux não faz nada)
+import os as _os, sys as _sys
+if _os.name == "nt":
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '..', '..', 'scripts', 'windows'))
+    try:
+        import cm_windows  # noqa: F401
+    except ImportError:
+        pass
 import glob, json, os, re, sys, time
 
 HOME = os.environ.get("HOME") or os.path.expanduser("~")
@@ -23,7 +31,7 @@ def slug(path):
 def load_prices():
     p = dict(DEFAULT_PRICES)
     try:
-        with open(PRICES) as f:
+        with open(PRICES, encoding="utf-8") as f:
             for k, v in json.load(f)["modelos"].items():
                 p[k] = (v["input"], v["cache_write"], v["cache_read"], v["output"])
     except Exception:
@@ -81,7 +89,7 @@ def analyze(a):
         try:
             if os.path.getmtime(f) < cut:
                 continue
-            fh = open(f, errors="ignore")
+            fh = open(f, errors="ignore", encoding="utf-8")
         except OSError:
             continue
         nb = ns = 0

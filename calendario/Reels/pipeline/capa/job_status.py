@@ -1,4 +1,12 @@
 """Marca o status do job-capa.json de um Reel (acha a pasta pelo id). Uso: job_status.py <id> <fazendo|pronto|erro> [mensagem]"""
+# Windows: UTF-8 no terminal e ferramentas fora do PATH (no Mac e no Linux não faz nada)
+import os as _os, sys as _sys
+if _os.name == "nt":
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '..', '..', 'scripts', 'windows'))
+    try:
+        import cm_windows  # noqa: F401
+    except ImportError:
+        pass
 import json, sys, glob, os, time
 REELS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 rid, st = sys.argv[1], sys.argv[2]; msg = sys.argv[3] if len(sys.argv) > 3 else ""

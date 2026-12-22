@@ -17,9 +17,16 @@ Saída na pasta do post:
 Formato do carrossel.json: ver CONTRATO.md (mesma pasta deste arquivo).
 Técnica: HTML/CSS capturado no Chrome headless (perfil temporário, sem janela), igual ao motor de edição.
 """
+# Windows: UTF-8 no terminal e ferramentas fora do PATH (no Mac e no Linux não faz nada)
+import os as _os, sys as _sys
+if _os.name == "nt":
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '..', '..', 'scripts', 'windows'))
+    try:
+        import cm_windows  # noqa: F401
+    except ImportError:
+        pass
 import argparse
 import datetime as dt
-import fcntl
 import json
 import os
 import re
@@ -30,9 +37,14 @@ import tempfile
 import unicodedata
 from pathlib import Path
 
+if os.name == "nt":
+    import cm_windows as fcntl
+else:
+    import fcntl
+
 AQUI = Path(__file__).resolve().parent
 MOTOR = AQUI / "motor"
-LOCK_DIR = Path("/tmp/reel-locks")          # mesma pasta de travas do motor de edição: um render pesado por vez
+LOCK_DIR = Path(tempfile.gettempdir() if os.name == "nt" else "/tmp") / "reel-locks"          # mesma pasta de travas do motor de edição: um render pesado por vez
 W, H = 1080, 1350
 TIPOS = {"capa", "capa_video", "gancho", "conversa", "ponto", "lista", "antes_depois", "numero", "cena", "recap", "cta"}
 COM_IMAGEM = {"capa", "cena"}
@@ -63,8 +75,10 @@ def maquina():
     """Memória disponível (GB) e núcleos. macOS: vm_stat; outros: /proc/meminfo."""
     nucleos = os.cpu_count() or 1
     livre = None
+    if os.name == "nt":
+        return fcntl.memoria_livre_gb(), nucleos
     try:
-        out = subprocess.run(["vm_stat"], capture_output=True, text=True).stdout
+        out = subprocess.run(["vm_stat"], capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
         pg = int(re.search(r"page size of (\d+)", out).group(1))
         tot = 0
         for k in ("Pages free", "Pages inactive", "Pages speculative", "Pages purgeable"):
@@ -74,7 +88,7 @@ def maquina():
         livre = tot * pg / 1e9
     except Exception:
         try:
-            for linha in open("/proc/meminfo"):
+            for linha in open("/proc/meminfo", encoding="utf-8"):
                 if linha.startswith("MemAvailable"):
                     livre = int(linha.split()[1]) / 1e6
         except Exception:
@@ -87,7 +101,7 @@ class Trava:
 
     def __init__(self, nome="render-pesado"):
         LOCK_DIR.mkdir(parents=True, exist_ok=True)
-        self.f = open(LOCK_DIR / f"{nome}.lock", "w")
+        self.f = open(LOCK_DIR / f"{nome}.lock", "a+" if os.name == "nt" else "w", encoding="utf-8")
 
     def __enter__(self):
         try:
@@ -287,7 +301,7 @@ def validar(dados, pasta):
 # ---------------------------------------------------------------- vídeo da capa
 def probe(arq):
     r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height,r_frame_rate:format=duration",
-                        "-of", "json", str(arq)], capture_output=True, text=True)
+                        "-of", "json", str(arq)], capture_output=True, text=True, encoding="utf-8", errors="replace")
     j = json.loads(r.stdout or "{}")
     st = (j.get("streams") or [{}])[0]
     num, den = (st.get("r_frame_rate") or "0/1").split("/")
@@ -351,7 +365,7 @@ def escolher_quadro_forte(c, mp4, destino):
         for t in cands:
             f = tmpd / f"q{t:.3f}.png"
             r = subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss", f"{t:.3f}", "-i", str(mp4), "-frames:v", "1", str(f)],
-                               capture_output=True, text=True)
+                               capture_output=True, text=True, encoding="utf-8", errors="replace")
             if r.returncode != 0 or not f.exists():
                 raise ErroCarrossel("não consegui tirar o quadro da miniatura: " + r.stderr.strip()[-300:])
             with Image.open(f) as im:
@@ -394,7 +408,7 @@ def compor_capa_video(c, pasta, quadros, saida_tmp):
            "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-profile:v", "high", "-pix_fmt", "yuv420p",
            "-r", str(FPS_VIDEO), "-g", str(FPS_VIDEO), "-keyint_min", str(FPS_VIDEO), "-sc_threshold", "0",
            "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-t", f"{L:.3f}", "-movflags", "+faststart", str(mp4)]
-    r = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=900, encoding="utf-8", errors="replace")
     if r.returncode != 0:
         raise ErroCarrossel("ffmpeg da capa falhou: " + r.stderr.strip()[-400:])
     tf = escolher_quadro_forte(c, mp4, saida_tmp / "slide-01.png")
@@ -483,7 +497,7 @@ def renderizar_em(pasta, saida_tmp, ignorar_auditoria=False):
         cfg.write_text(json.dumps(conf), encoding="utf-8")
         with Trava():
             log("render: Chrome headless, perfil temporário")
-            r = subprocess.run(["node", str(MOTOR / "render.js"), str(cfg)], capture_output=True, text=True, timeout=600)
+            r = subprocess.run(["node", str(MOTOR / "render.js"), str(cfg)], capture_output=True, text=True, timeout=600, encoding="utf-8", errors="replace")
             if r.returncode != 0:
                 raise ErroCarrossel("render falhou: " + (r.stderr or r.stdout).strip()[-500:])
             aud = json.loads(aud_json.read_text(encoding="utf-8"))

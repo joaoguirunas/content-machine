@@ -44,6 +44,14 @@ Dashboard: GET /dashboard-dados (JSON lido de dados/coleta.txt) · POST /dashboa
 
 Uso: python3 Reels/content-machine/servidor.py  ->  http://127.0.0.1:8766
 """
+# Windows: UTF-8 no terminal e ferramentas fora do PATH (no Mac e no Linux não faz nada)
+import os as _os, sys as _sys
+if _os.name == "nt":
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '..', 'scripts', 'windows'))
+    try:
+        import cm_windows  # noqa: F401
+    except ImportError:
+        pass
 import os, re, json, time, datetime, unicodedata, mimetypes, http.server, socketserver, urllib.parse, threading, sys
 import config as _cfg                                  # loader único: config.json na raiz do projeto (cai para config.example.json)
 
@@ -426,7 +434,7 @@ def caminho(r):
     p = os.path.normpath(os.path.join(base, r))
     return p if p.startswith(base + os.sep) else None
 
-def rel(p): return os.path.relpath(p, PROJETO) if p.startswith(os.path.join(PROJETO, "docs") + os.sep) else os.path.relpath(p, RAIZ)
+def rel(p): return os.path.relpath(p, PROJETO if p.startswith(os.path.join(PROJETO, "docs") + os.sep) else RAIZ).replace(os.sep, "/")
 
 def escrever_json(p, o):
     os.makedirs(os.path.dirname(p), exist_ok=True); tmp = p + ".tmp"
@@ -2198,7 +2206,8 @@ def _mediana(v): return int(round(statistics.median(v))) if v else 0
 THUMBS_DIR = os.path.join(AQUI, "dados", "thumbs")
 MINIATURAS_DIR = os.path.join(AQUI, "dados", "miniaturas")
 
-FFMPEG = "/opt/homebrew/bin/ffmpeg"
+FFMPEG = (os.environ.get("FFMPEG_PATH") or __import__("shutil").which("ffmpeg")
+          or next((p for p in ("/opt/homebrew/bin/ffmpeg", "/usr/local/bin/ffmpeg") if os.path.exists(p)), "ffmpeg"))
 _THUMB_TRAVAS, _THUMB_TRAVAS_L, _THUMB_SEM = {}, threading.Lock(), threading.Semaphore(2)    # uma trava por id; no máx. 2 ffmpeg ao mesmo tempo
 
 def video_para_thumb(pasta, nomes=None):
@@ -2393,7 +2402,7 @@ def _instrucao_atualizar(coleta):
 
 def _rodar_coleta():
     try:
-        r = subprocess.run([sys.executable, os.path.join(AQUI, "coletar_composio.py")], capture_output=True, text=True, timeout=600, cwd=AQUI)
+        r = subprocess.run([sys.executable, os.path.join(AQUI, "coletar_composio.py")], capture_output=True, text=True, timeout=600, cwd=AQUI, encoding="utf-8", errors="replace")
         erro = "" if r.returncode == 0 else ((r.stderr or r.stdout).strip().splitlines() or ["falha na coleta"])[-1][:300]
     except (OSError, subprocess.SubprocessError) as ex: erro = f"{type(ex).__name__}: {ex}"[:300]
     with ATUALIZAR_TRAVA: ATUALIZAR.update(rodando=False, erro=erro, fim=agora())
@@ -2749,7 +2758,7 @@ class H(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a): pass
 
 class S(socketserver.ThreadingMixIn, http.server.HTTPServer):
-    daemon_threads = True; allow_reuse_address = True
+    daemon_threads = True; allow_reuse_address = os.name != "nt"
 
 if __name__ == "__main__":
     with TRAVA:                                           # ao iniciar: pastas no lugar e nenhum job pendente fora da etapa do card
