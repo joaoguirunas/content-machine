@@ -1,4 +1,4 @@
-"""Gera opções de capa 1080x1920 (capa-A..E.png) em cada card, com as cores de brand/default. Não toca em capa.png sem "padrao".
+"""Gera opções de capa 1080x1920 (capa-A..E.png) em cada card, com as cores de brand/default. Nunca troca um capa.png que já existe.
 Uso: python3 gerar_opcoes.py opcoes.json [id ...]
 opcoes.json: {"12-EXEMPLO": {"texto": "3 atalhos que poupam tempo", "destaque": "poupam tempo", "kicker": "Exemplo",
                "foto": "foto.jpg (opcional, na pasta do card)", "padrao": "B"}}"""
@@ -50,7 +50,7 @@ def main():
             else:
                 print("falhou", rid, letra)
         padrao = pasta / f"capa-{d.get('padrao')}.png"
-        if d.get("padrao") and padrao.exists():
+        if d.get("padrao") and padrao.exists() and not (pasta / "capa.png").exists():   # capa já escolhida fica
             shutil.copyfile(padrao, pasta / "capa.png")
             print("capa.png =", d["padrao"])
 

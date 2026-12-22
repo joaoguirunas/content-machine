@@ -33,14 +33,14 @@
      ],
      "ramos": [
       {
-       "rotulo": "Skip acima de 75% ou reprovado pelo autor",
+       "rotulo": "Reprovado pelo autor",
        "etapas": [
         "reprovado"
        ],
        "fim": true
       },
       {
-       "rotulo": "Vencedor, promovido pelo autor",
+       "rotulo": "Acima da linha de corte, promovido pelo autor",
        "etapas": [
         "promovido",
         "publicado"
@@ -126,11 +126,11 @@
      "nome": "Áudio",
      "aprova_tipo": "autor",
      "objetivo": "Gerar a narração na voz configurada, frase por frase, sem erro de pronúncia.",
-     "entra": "Roteiro aprovado (narração limpa, com as marcas de voz): corpo e 3 aberturas.",
-     "sai": "Áudio do corpo (gravado uma vez) e 3 áudios de abertura, um por gancho (audio-autor.mp3 e as aberturas).",
+     "entra": "Roteiro aprovado (narração limpa, com as marcas de voz).",
+     "sai": "Áudio do roteiro (audio-autor.mp3).",
      "quem": "Agente de áudio.",
      "ferramenta": "ElevenLabs, com a voz definida na configuração do painel.",
-     "criterio": "Corpo gerado uma vez e as 3 aberturas geradas. Pronúncia conferida, duração coerente com cada gancho.",
+     "criterio": "Áudio gerado. Pronúncia conferida, duração coerente com o roteiro.",
      "aprova": "{nome} ouve e aprova ao arrastar o card para Vídeo.",
      "custo": "Alguns takes de voz por Reel (créditos do provedor). Erro de pronúncia regera só a frase.",
      "tempo": "10 a 20 min.",
@@ -149,11 +149,11 @@
      "nome": "Vídeo",
      "aprova_tipo": "auto",
      "objetivo": "Dar rosto à narração: o avatar fala o áudio aprovado.",
-     "entra": "Áudio do corpo, as 3 aberturas e o look do avatar definido na configuração.",
-     "sai": "Vídeo do avatar: corpo gerado uma vez e 3 aberturas (heygen.mp4), 16:9 em 1080p.",
+     "entra": "Áudio e o look do avatar definido na configuração.",
+     "sai": "Vídeo do avatar: heygen.mp4, 16:9 em 1080p.",
      "quem": "Agente de vídeo.",
      "ferramenta": "HeyGen (avatar do próprio autor).",
-     "criterio": "Corpo e as 3 aberturas existem, duração igual à do áudio, look correto, sem corte no meio da fala.",
+     "criterio": "O vídeo existe, duração igual à do áudio, look correto, sem corte no meio da fala.",
      "aprova": "Sem aprovação própria: segue o áudio aprovado.",
      "custo": "Créditos do provedor de avatar por Reel. Risco: look errado ou render que falha.",
      "tempo": "10 a 30 min de render.",
@@ -172,11 +172,11 @@
      "nome": "Edição",
      "aprova_tipo": "auto",
      "objetivo": "Montar o Reel final: autor em cena desde o primeiro quadro, título-gancho grande, música sob a voz.",
-     "entra": "Vídeo do corpo, as 3 aberturas, áudio e o texto de tela de cada gancho.",
-     "sai": "3 versões de final.mp4 vertical (9:16), iguais no corpo e diferentes só na abertura.",
+     "entra": "Vídeo do avatar, áudio e texto de tela.",
+     "sai": "final.mp4 vertical (9:16).",
      "quem": "Agente de edição.",
      "ferramenta": "ffmpeg e o motor de edição do projeto.",
-     "criterio": "As 3 versões montadas. Abertura com o autor (nunca foto nem gráfico em tela cheia), título-gancho legível, música abaixo da voz, sem capa no primeiro quadro.",
+     "criterio": "Abertura com o autor (nunca foto nem gráfico em tela cheia), título-gancho legível, música abaixo da voz, sem capa no primeiro quadro.",
      "aprova": "Sem aprovação própria: {nome} vê a peça final na etapa Aprovação.",
      "custo": "Tempo de render. Risco: reedição quando a peça é devolvida.",
      "tempo": "20 a 60 min.",
@@ -195,7 +195,7 @@
      "nome": "Capa",
      "aprova_tipo": "autor",
      "objetivo": "Criar a capa no padrão visual da marca.",
-     "entra": "As 3 versões finais e o padrão de capa do design system.",
+     "entra": "O vídeo final e o padrão de capa do design system.",
      "sai": "Capa do vídeo (capa.png), com no mínimo 3 opções para escolher.",
      "quem": "Agente de capa (design).",
      "ferramenta": "Geração de imagem e template de capa do design system.",
@@ -218,11 +218,11 @@
      "nome": "Aprovação",
      "aprova_tipo": "autor",
      "objetivo": "Único portão humano antes de site e automação: conferir vídeo final, capa e legenda.",
-     "entra": "Card com áudio, as 3 versões do vídeo final, capa, legenda e roteiro aprovado.",
+     "entra": "Card com áudio, o vídeo final, capa, legenda e roteiro aprovado.",
      "sai": "aprovacao-final.json.",
      "quem": "{nome}, pelo painel.",
      "ferramenta": "Painel (checklist de aprovação).",
-     "criterio": "Checklist completo: as 3 versões do vídeo final, capa escolhida, legenda ok e rótulo de IA marcado.",
+     "criterio": "Checklist completo: o vídeo final, capa escolhida, legenda ok e rótulo de IA marcado.",
      "aprova": "Só {nome}: arrasta para Conteúdo Site, ou devolve com nota.",
      "custo": "Sem custo. Risco: aprovar sem o checklist completo.",
      "tempo": "5 a 10 min.",
@@ -288,11 +288,11 @@
      "aprova_tipo": "autor",
      "objetivo": "Validar o gancho só no Instagram antes de gastar os outros canais.",
      "entra": "Automação ativa e aprovação do autor.",
-     "sai": "O vídeo postado como reel de teste no Instagram e, 2 a 4 h depois, teste-ig.json com skip, tempo assistido, save e veredicto.",
+     "sai": "O vídeo postado como reel de teste no Instagram e, 2 a 4 h depois, teste-ig.json com views, skip, tempo assistido, save e veredicto.",
      "quem": "Agente de agendamento (posta o teste) e leitura de métricas.",
      "ferramenta": "mLabs (reel de teste nativo) e métricas do Instagram.",
-     "criterio": "Skip abaixo de 60% vence. De 60 a 70% está vivo e decide o save. Acima de 75% está morto. De 70 a 75% a decisão é do autor.",
-     "aprova": "{nome} lê o veredicto das 3, promove a vencedora e as outras viram Reprovados.",
+     "criterio": "Views acima da linha de corte (teste_gancho.linha_corte_views, padrão 1000; abaixo de 500 não é recomendado) promove. Sem teto de promovidos por dia.",
+     "aprova": "{nome} promove todo vídeo com views acima da linha de corte.",
      "custo": "Sem custo. Risco: ler cedo demais. A faixa de 70 a 75% não está no protocolo.",
      "tempo": "2 a 4 h de coleta.",
      "devolve": "Reprovado por arrasto pode voltar para Reel de Teste ou Roteiro.",
@@ -310,9 +310,9 @@
      "nome": "Reprovados",
      "aprova_tipo": "na",
      "objetivo": "Guardar o gancho que não funcionou, com o motivo.",
-     "entra": "Vídeo que perdeu o teste (skip acima de 75% ou não escolhida) ou reprovação do autor.",
+     "entra": "Reprovação do autor (o skip sozinho não reprova) ou reprovação do autor.",
      "sai": "Nada publicado; o card fica parado com a leitura do teste.",
-     "quem": "{nome}, ou o painel quando o veredicto é morto.",
+     "quem": "{nome}.",
      "ferramenta": "Painel.",
      "criterio": "Veredicto registrado em teste-ig.json.",
      "aprova": "Não se aplica.",
@@ -332,14 +332,14 @@
      "col": "promovido",
      "nome": "Promovidos",
      "aprova_tipo": "autor",
-     "objetivo": "Levar o vencedor para TikTok, Instagram (feed) e YouTube Shorts.",
-     "entra": "Vídeo vencedor do Reel de Teste.",
+     "objetivo": "Levar o Reel acima da linha de corte para TikTok, Instagram (feed) e YouTube Shorts.",
+     "entra": "Reel de Teste com views acima da linha de corte.",
      "sai": "promocao.json e job-agendamento.json, com os 3 canais.",
      "quem": "{nome} (botão Promover) e o agente de agendamento.",
      "ferramenta": "mLabs, nos 3 canais.",
-     "criterio": "Veredicto de vencedor (morto é recusado; não vencedor pede confirmação). Rótulo de IA em todos os canais.",
+     "criterio": "Views acima da linha de corte (abaixo dela o painel pede confirmação). Rótulo de IA em todos os canais.",
      "aprova": "Só {nome}, pelo botão Promover.",
-     "custo": "Sem custo. Risco: promover sem veredicto de vencedor.",
+     "custo": "Sem custo. Risco: promover abaixo da linha de corte.",
      "tempo": "Minutos para promover; a publicação segue a agenda.",
      "devolve": "Se o card voltar, promocao.json vira desfeito.",
      "ilu": {
@@ -381,7 +381,7 @@
     "Fluxo de DM ativo e testado, antes do teste",
     "Palavra do comenta X igual à do fluxo de DM",
     "Rótulo de IA na publicação",
-    "Teste só no Instagram lido, com veredicto de vencedor",
+    "Teste só no Instagram lido, com views acima da linha de corte",
     "Promoção registrada nos 3 canais: TikTok, Instagram (feed) e Shorts"
    ],
    "regras_titulo": "Como ler o Reel de Teste",
@@ -390,22 +390,22 @@
     {
      "faixa": "Skip abaixo de 60%",
      "veredicto": "Vencedor",
-     "acao": "Pode promover."
+     "acao": "Boa retenção; a promoção segue a linha de corte de views."
     },
     {
      "faixa": "Skip de 60% a 70%",
      "veredicto": "Vivo",
-     "acao": "Decide o save: com save alto, promove; senão, espera."
+     "acao": "Diagnóstico: olhe o save; a promoção segue a linha de corte de views."
     },
     {
      "faixa": "Skip de 70% a 75%",
      "veredicto": "Sem regra",
-     "acao": "O protocolo não cobre. Decisão do autor."
+     "acao": "Diagnóstico do gancho; não muda a promoção."
     },
     {
      "faixa": "Skip acima de 75%",
      "veredicto": "Morto",
-     "acao": "Vai sozinho para Reprovados."
+     "acao": "Diagnóstico: gancho fraco. O card não é reprovado pelo skip."
     }
    ],
    "conferencia": [

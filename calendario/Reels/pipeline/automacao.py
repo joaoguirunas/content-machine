@@ -33,7 +33,7 @@ def main():
     os.makedirs(pasta, exist_ok=True)
     out = [f"# Automação mLabs · {rid}", "",
            f"Gerado em {time.strftime('%Y-%m-%d %H:%M')} a partir de `{os.path.relpath(roteiro, RAIZ)}`.",
-           f"Comentário com {palavra} → mensagem \"segue primeiro\" → toque no botão → link do material.", "",
+           f"Comentário com {palavra} → 1 mensagem com 2 botões (\"Abrir o material\" e \"Quero ir além\"), entrega direta.", "",
            "## Antes de ativar", "",
            "- [ ] Gatilho só neste post (nunca global)",
            *[f"- [ ] Trocar {l} pelo link real" for l in links],

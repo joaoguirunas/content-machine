@@ -16,4 +16,4 @@ Pré-condições: PASS da tiktok-strategist, som dentro da validade e "sim" do d
 Sem conector: montar `pacote.md` (arquivo, legenda, som, capa, rótulo, horário) para subida manual. Nunca usar bot ou automação não oficial.
 
 ## Legenda e DM
-A legenda promete só o que a DM entrega. Fluxo por palavra pelo mLabs: mensagem "segue primeiro" e depois o link do material (no TikTok a DM é texto; a segunda mensagem depende de a pessoa responder).
+A legenda promete só o que a DM entrega. Fluxo por palavra pelo mLabs: uma mensagem com o link do material, entrega direta (no TikTok a DM é só texto, sem botões).

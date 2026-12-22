@@ -1,19 +1,19 @@
 ---
 name: instagram-dm-flows
 description: "Fluxo de DM por palavra-chave no mLabs e triagem de comentários. Use ao criar fluxo ou responder comentários."
-version: "2.1.0"
+version: "2.2.0"
 ---
 
 # DM por palavra-chave (mLabs)
 
 A DM é resposta a quem comentou a palavra. Nunca DM fria.
 
-## Fluxo padrão: palavra, "segue primeiro", link
+## Fluxo padrão: palavra, 1 mensagem com 2 botões
 1. **Gatilho:** comentário com a palavra, só neste post. Resposta pública com 4 variações curtas.
-2. **Mensagem "segue primeiro":** pede para seguir o perfil antes de receber e tem um botão de resposta rápida ("Já segui, quero"). É um pedido, não uma checagem: o toque sempre libera a entrega, sem laço.
-3. **Material:** depois do toque, o link em um botão **"Abrir o material"** (URL do `site.json`). Um segundo botão **"Quero ir além"** é opcional.
+2. **Mensagem única, entrega direta:** o texto que entrega o material, com 2 botões: **"Abrir o material"** (URL do `site.json`) e **"Quero ir além"**. Não condicionar a entrega a nenhuma ação da pessoa.
+3. **Só se tocar em "Quero ir além":** uma segunda mensagem com os links que o dono definiu (até 3 botões).
 
-Sem follow-up automático e sem mensagem que o dono não pediu. No Instagram, o comentário libera só uma mensagem; a seguinte depende do toque no botão de resposta rápida (abrir link não conta).
+Sem follow-up automático e sem mensagem que o dono não pediu. No Instagram, o comentário libera só uma mensagem; a segunda depende do toque em "Quero ir além" (abrir link não conta como resposta). No TikTok a DM é só texto: uma mensagem com o link do material, sem botões.
 
 ## Legenda
 A legenda (e a fala) promete **só o que a DM entrega**: mesmo material, sem bônus que o fluxo não manda.

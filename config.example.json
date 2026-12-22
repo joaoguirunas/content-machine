@@ -39,7 +39,10 @@
     "memoria_dir": ""
   },
   "teste_gancho": {
-    "modo": "um_por_vez",
-    "max_vencedores_dia": 1
+    "videos_diferentes": true,
+    "testes_por_dia_max": 3,
+    "um_teste_por_vez": true,
+    "linha_corte_views": 1000,
+    "comentario_linha_corte": "editável; abaixo de 500 views não é recomendado"
   }
 }

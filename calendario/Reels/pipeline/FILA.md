@@ -11,14 +11,14 @@
 > | 7 | `7 - Conteúdo Site` | `conteudo` | job; URL responde -> Automação | `site.json` |
 > | 8 | `8 - Automação` | `automacao` | job; fluxo **ativo** (publicado e testado) + aprovado -> Reel de Teste | `automacao.json` |
 > | 9 | `9 - Reel de Teste` | `teste_ig` | painel grava o pedido; a sessão do mLabs posta SÓ no Instagram (trialReels) | `job-teste-ig.json`, `teste-ig.json` |
-> | 10 | `10 - Reprovados` | `reprovado` | veredicto morto (skip > 75) automático, ou autor arrasta | — |
+> | 10 | `10 - Reprovados` | `reprovado` | autor arrasta (com `linha_corte_views`, o skip não reprova) | — |
 > | 11 | `11 - Promovidos` | `promovido` | **só o autor**, botão Promover (`POST /promover`): TikTok, Instagram (feed) e YouTube Shorts | `promocao.json`, `job-agendamento.json` |
 > | 12 | `12 - Publicados` | `publicado` | `publicado.json` (rotina diária) | `publicado.json` |
 > | aux | `0 - Arquivados` | `arquivado` | só à mão (fora do processo; 13ª pasta auxiliar) | — |
 >
 > Regras: a aprovação do autor (vídeo final + capa) vem ANTES de site e automação; a automação precisa estar ativa antes do teste; o painel nunca posta (grava jobs/arquivos, quem posta é a sessão do mLabs com o OK registrado). Carrosséis e LinkedIn não mudaram (seguem com Agendamento). Migração de 20/12/2026 por `mv`: `2 - Áudio`->`2 - Áudio`, `6 - Produção de conteúdo`->`7 - Conteúdo Site`, `7 - Automação`->`8 - Automação`, `7.5 - Aprovação`->`6 - Aprovação`, `8 - Agendamento`->`11 - Promovidos`, `9 - Publicado`->`12 - Publicados`.
 
-> **20/12/2026 (decisão do autor):** depois da aprovação o Reel passa por **7.6 - Teste Instagram** (id `teste_ig`) e **7.7 - Promovido** (id `promovido`) antes de **8 - Agendamento**. Aprovar (7.5 -> 7.6) posta o Reel SÓ no Instagram, como teste do gancho; só o vencedor, quando o autor clicar Promover (7.6 -> 7.7, só registra `promocao.json`), segue para TikTok e Shorts (8 - Agendamento). Arrastar de Aprovação direto para Agendamento é recusado (409). Contrato: `pipeline/TESTE-INSTAGRAM.md`. Pastas novas: `Reels/7.6 - Teste Instagram/` e `Reels/7.7 - Promovido/`; nenhuma pasta nem card existente foi movido.
+> **20/12/2026 (decisão do autor):** depois da aprovação o Reel passa por **7.6 - Teste Instagram** (id `teste_ig`) e **7.7 - Promovido** (id `promovido`) antes de **8 - Agendamento**. Aprovar (7.5 -> 7.6) posta o Reel SÓ no Instagram, como teste do gancho; o Reel acima da linha de corte de views, quando o autor clicar Promover (7.6 -> 7.7, só registra `promocao.json`), segue para TikTok e Shorts (8 - Agendamento). Arrastar de Aprovação direto para Agendamento é recusado (409). Contrato: `pipeline/TESTE-INSTAGRAM.md`. Pastas novas: `Reels/7.6 - Teste Instagram/` e `Reels/7.7 - Promovido/`; nenhuma pasta nem card existente foi movido.
 
 > **12/12/2026:** entrou a coluna **7.5 - Aprovação** (id `aprovacao`, só Reels) entre Automação e Agendamento. Automação pronta + card completo -> Aprovação sozinho; o autor arrasta de Aprovação para Agendamento = aprova e dispara `job-agendamento.json` (contrato: `pipeline/AGENDAMENTO-AUTOMATICO.md`).
 
@@ -329,6 +329,5 @@ Com o job `pronto` e `automacao.json` com `flow_id`, o painel copia `flow_id`, `
 Regra (26/11): a seção "## Legenda" do roteiro termina com **exatamente 3 hashtags** estratégicas. A API devolve `hashtags` (contagem na legenda do roteiro). Diferente de 3: aviso no card do Roteiro (`#N`) e no detalhe; **não bloqueia** (o bloqueio continua só para legenda vazia).
 
 ## Regra do teste de gancho
-Configurável em `config.json` (`teste_gancho`). Padrão: um reel de teste por vez, espaçado, no máximo 1 vencedor por dia no feed. Alternativa: 1 a 3 vídeos diferentes por dia. Detalhe: `docs/REGRA-TESTE.md`.
-Variações dentro do card (`<card>/variacoes/G1..G5/`) são opcionais.
+Configurável em `config.json` (`teste_gancho`). Teste = vídeos diferentes, 1 a 3 por dia, um por vez, espaçado; nunca o mesmo miolo com o gancho trocado. Vai para o feed TODO Reel com views acima da linha de corte (`linha_corte_views`, padrão 1000; abaixo de 500 não é recomendado), sem teto de promovidos por dia. Skip, tempo e save são só diagnóstico e não reprovam o card. Detalhe: `docs/REGRA-TESTE.md`.
 

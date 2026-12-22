@@ -467,7 +467,7 @@ function htmlArquivos(){const m=D.midia||{},A=A_(),h=D.historico||[],dv=A&&A.dev
     ${!nt.length&&!m.audio&&!m.broll&&!m.final&&!h.length?'<div class="vazio">Ainda não há arquivos nem histórico neste card.</div>':''}</div>`}
 
 /* ---------- Variações de gancho: um player e botões de letra (A, B, C...) ---------- */
-const VV={vencedor:['ok','Vencedor'],vivo:['espera','Vivo'],limite:['espera','No limite'],aguardando:['suave','Aguardando leitura'],morto:['no','Morto']};
+const VV={vencedor:['ok','Vencedor'],vivo:['espera','Vivo'],limite:['espera','No limite'],aguardando:['suave','Aguardando leitura'],morto:['no','Morto'],abaixo:['espera','Abaixo da linha']};
 const urlV=(v,m)=>'/midia?id='+encodeURIComponent(ID)+(v.original?'':'&var='+encodeURIComponent(v.id))+'&arq='+encodeURIComponent(m.arq)+'&v='+m.v;
 const pct=x=>x==null||x===''?'sem leitura':String(x).replace('.',',')+'%';
 const segs=x=>x==null||x===''?'sem leitura':(/^\d+([.,]\d+)?$/.test(String(x))?String(x).replace('.',',')+' s':esc(x));

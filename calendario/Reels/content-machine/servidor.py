@@ -858,6 +858,7 @@ def arquivar_saida(rid, etapa):
     for nome in nomes:
         p = os.path.join(pasta, nome)
         if not os.path.isfile(p): continue
+        if etapa == "capa" and nome == SAIDA["capa"] and not eh_carrossel(rid): continue   # capa já escolhida no card: nunca arquivar nem trocar
         h = os.path.join(pasta, "historico"); os.makedirs(h, exist_ok=True)
         base, ext = os.path.splitext(nome); alvo = os.path.join(h, f"{base}-{marca}{ext}"); n = 2
         while os.path.exists(alvo): alvo = os.path.join(h, f"{base}-{marca}-{n}{ext}"); n += 1
@@ -942,6 +943,7 @@ def montar_job(d, r, etapa, entrada_ts):
                    "estilos": "variar: visual (foto do autor) · tipográfico carbono · tipográfico azul (KV Social Media + design system)",
                    "zona_segura": "1080x1440 centralizada (y 240 a 1680): é o que aparece no grid do perfil (3:4)",
                    "saida": os.path.basename(saida)}
+        if os.path.isfile(saida): entrada["capa_escolhida"] = "capa.png já escolhida: não sobrescrever; gere só as opções"
     else:  # edicao
         saida = os.path.join(pasta_reel(rid), SAIDA["edicao"])
         entrada = {"roteiro": "roteiro.md", "roteiro_completo": rel(roteiro) if roteiro else "",   # nomes dentro da pasta do Reel
@@ -1174,10 +1176,19 @@ def _num(v):
     try: return float(str(v).replace("%", "").replace(",", ".").strip())
     except ValueError: return None
 
+def linha_corte():
+    """config.json teste_gancho.linha_corte_views. None (chave ausente) = regra antiga, pelo skip."""
+    v = (CONF.get("teste_gancho") or {}).get("linha_corte_views")
+    return None if v is None else _num(v)
+
 def veredicto_teste(t):
     """Veredicto do teste do gancho pelo skip rate (protocolo em Reels/pipeline/TESTE-INSTAGRAM.md): < 60 vencedor; 60 a 70 vivo (decide o save);
     > 70 e <= 75 limite (o protocolo não cobre; decisão do autor); > 75 morto. Sem skip: 'aguardando'."""
     if not isinstance(t, dict): return "aguardando"
+    corte = linha_corte()
+    if corte is not None:                       # decide por views; skip, tempo e save são só diagnóstico (nunca "morto")
+        views = _num(_metricas_de(t)["views"])
+        return "aguardando" if views is None else "vencedor" if views > corte else "abaixo"
     sk = _num(t.get("skip"))
     if sk is None: return "aguardando"
     if sk < 60: return "vencedor"
@@ -1189,7 +1200,7 @@ def veredicto_teste(t):
 VARIACOES = "variacoes"       # <card>/variacoes/G1..G5/{roteiro.md, audio-autor.mp3, final.mp4, capa.png, legenda.txt, variacao.json}
 VARIACAO = "variacao.json"    # {"gancho","status","post_id","skip","watch","save","views","nao_seguidores","veredicto","aprovacao":{"status","em","por"}}
 ARQ_VARIACAO = {"roteiro": ("roteiro.md",), "clone": ("heygen.mp4", "clone.mp4"), "audio": ("audio-autor.mp3", "audio-autor-1x.mp3", "audio.mp3"), "video": ("final.mp4",), "capa": ("capa.png",), "legenda": ("legenda.txt",)}
-_ORDEM_VERED = {"vencedor": 4, "vivo": 3, "limite": 2, "aguardando": 1, "morto": 0}
+_ORDEM_VERED = {"vencedor": 4, "vivo": 3, "limite": 2, "abaixo": 1, "aguardando": 1, "morto": 0}
 
 def _id_variacao_ok(v): return bool(re.fullmatch(r"G\d{1,2}", v or ""))
 
@@ -1233,7 +1244,7 @@ def ler_variacoes(pasta):
                 "status": "no ar" if (pid or pub) else "roteiro", "post_id": str(pid or ""),
                 "publicado": [{"canal": x["canal"], "post_id": x["id"], "url": x["url"], "em": (pub or {}).get("publicado_em", "")} for x in ((pub or {}).get("posts") or [])] if pub and not pub.get("erro") else [], "publicado_em": (t.get("publicado_em") or (pub or {}).get("publicado_em") or ""),
                 "arquivos": {"video": _arq_info(pasta, ("final.mp4",)), "capa": _arq_info(pasta, ("capa.png",))}, "metricas": mt,
-                "veredicto": veredicto_teste({"skip": mt["skip"]}), "aprovacao": None, "promovida": False,
+                "veredicto": veredicto_teste(mt), "aprovacao": None, "promovida": False,
                 "observacao": t.get("observacao") or "", "legenda": legenda_limpa(orig_md)})
     for n in ids:
         vp = os.path.join(base, n); j = ler_json_pasta(vp, VARIACAO) or {}
@@ -1246,7 +1257,8 @@ def ler_variacoes(pasta):
         mt = _metricas_de(j); st = str(j.get("status") or "").strip()
         if not st: st = "pronta para aprovar" if arq["video"] else "gravando" if arq["audio"] else "roteiro"
         vered = str(j.get("veredicto") or "").lower()
-        if vered not in _ORDEM_VERED: vered = veredicto_teste({"skip": mt["skip"]}) if mt["skip"] is not None else "aguardando"
+        if linha_corte() is not None: vered = veredicto_teste(mt)      # com linha de corte, o veredicto gravado por skip não vale
+        elif vered not in _ORDEM_VERED: vered = veredicto_teste({"skip": mt["skip"]}) if mt["skip"] is not None else "aguardando"
         nome = _sem_acento(st).lower(); pid = str(j.get("post_id") or (j.get("teste") or {}).get("post_id") or "")
         pubs = [{"canal": nome_canal(x.get("canal") or ""), "post_id": str(x.get("post_id") or x.get("id") or ""), "url": str(x.get("url") or ""), "em": str(x.get("em") or "")}
                 for x in (j.get("publicado") if isinstance(j.get("publicado"), list) else []) if isinstance(x, dict)]
@@ -1532,6 +1544,8 @@ def api():
             _t = ler_json_pasta(_pa, TESTE_IG); _jt = ler_json_pasta(_pa, JOB_TESTE_IG)         # Teste Instagram (20/12): resultado, veredicto e pedido
             r["teste_ig"] = ({**{k: _t.get(k) for k in ("post_id", "publicado_em", "lido_em", "skip", "watch", "save")}, "veredicto": veredicto_teste(_t)} if _t
                              else ({"veredicto": "aguardando"} if r["etapa"] in ("teste_ig", "reprovado", "promovido") else None))
+            if r["teste_ig"] is not None and linha_corte() is not None:
+                r["teste_ig"].update(linha_corte=linha_corte(), views=_metricas_de(_t)["views"])
             r["job_teste_ig"] = {k: _jt.get(k) for k in ("status", "mensagem", "pedido_em", "atualizado_em")} if _jt else None
             r["variacoes"] = ler_variacoes(_pa) if r["etapa"] in ("teste_ig", "reprovado", "promovido", "agendado", "publicado") else []   # variações de gancho vivem dentro do card
             r["variacoes_resumo"] = variacoes_resumo(r["variacoes"])

@@ -1,6 +1,6 @@
 # Sessão de automação (DM por palavra, mLabs)
 
-Um job por card, coluna 8 - Automação (carrossel: 6). Siga `/instagram-dm-flows`: **palavra no comentário → mensagem "segue primeiro" → link do material**.
+Um job por card, coluna 8 - Automação (carrossel: 6). Siga `/instagram-dm-flows`: **palavra no comentário → 1 mensagem com 2 botões ("Abrir o material" e "Quero ir além"), entrega direta**.
 
 1. Leia o roteiro e o `site.json` do card. Sem material no ar, pare e avise.
 2. Confira que a legenda promete só o que a DM entrega.
