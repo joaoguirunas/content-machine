@@ -131,7 +131,7 @@ SendMessage({sessão-principal}, "VÍDEO CONCLUÍDO — FLUX. {N vídeos} export
 
 - Legendas sempre (85% visto sem som)
 - Hook visual nos primeiros 3 segundos
-- Cortes rápidos (2-3s por clip em TikTok/Reels)
+- Reel por código: padrão de planos e ritmo em `docs/motion-reels/LEIA-ME.md` (pessoa em t=0, troca de plano a cada 2-8s na palavra)
 - Resolução mínima 1080p
 
 ---

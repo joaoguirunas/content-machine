@@ -242,7 +242,7 @@ figcaption{font:500 11px/14px var(--sans);letter-spacing:.12em;text-transform:up
   .barra .dir{width:100%}.barra .bt{flex:1;min-width:0!important}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-/* Variações de gancho (21/12): um player e botões de letra (A, B, C...) */
+/* Variações de gancho: um player e botões de letra (A, B, C...) */
 .vwrap{display:flex;flex-direction:column;gap:24px}
 .vletras{display:flex;flex-wrap:wrap;gap:8px}
 .vcols{display:grid;grid-template-columns:minmax(260px,320px) minmax(0,1fr);gap:32px;align-items:start}
@@ -276,6 +276,32 @@ figcaption{font:500 11px/14px var(--sans);letter-spacing:.12em;text-transform:up
 .vc-acoes{display:flex;flex-wrap:wrap;gap:8px}
 .vc-nota{margin:0;font-size:12px;line-height:18px;color:var(--ink-3)}
 @media(max-width:900px){.vcols{grid-template-columns:1fr}.vplayer{max-width:320px}}
+/* Single limpa: vídeo à esquerda, título e ações à direita */
+.limpa .tit,.limpa #meta .pill:not([title]),.limpa .esteira{display:none}
+.inf,.acoes{display:flex;flex-direction:column;gap:14px;align-items:flex-start;min-width:0}
+.inf h2{margin:0;font:500 24px/32px var(--sans);text-wrap:balance}
+.inf p{margin:0}
+.quando{font:500 18px/26px var(--sans);font-variant-numeric:tabular-nums}
+.quando .lk{margin-left:12px}
+.lk{font:400 13px/20px var(--sans);color:var(--ink-2);text-decoration:underline;text-underline-offset:3px;padding:4px 0}
+.lk:hover{color:var(--ink)}
+.passos{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--ink-3)}
+.passos li{display:inline-flex;align-items:center;gap:6px}
+.passos li.ok{color:var(--ink)}
+.passos li::before{content:"";width:6px;height:6px;border-radius:50%;border:1px solid currentColor}
+.passos li.ok::before{background:currentColor}
+.inf select{height:40px;padding:0 10px;border-radius:4px;border:1px solid var(--borda-forte);background:var(--s1);color:var(--ink);max-width:100%}
+.inf .faltas{align-self:stretch}
+.acoes{margin-top:20px;align-self:stretch}
+.acoes .botoes{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.acoes .dev{padding:16px;border:1px solid var(--borda);border-radius:8px}
+.acoes .erro ul{margin:6px 0 0}
+@media (max-width:720px){
+  body.com-acoes{--h-barra:76px}
+  .limpa .palco{aspect-ratio:auto;height:40vh}.limpa main{padding-top:12px}.limpa .res{gap:20px}.limpa .res>.med{width:100%}
+  .acoes.fixa{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;padding:12px 16px;background:var(--bg);border-top:1px solid var(--borda);max-height:80vh;overflow:auto;gap:10px}
+  .acoes.fixa .botoes{width:100%}.acoes.fixa .botoes .bt{flex:1}.acoes.fixa .botoes .fila{flex:none}.acoes.fixa .botoes .fila .fila-t{display:none}
+}
 </style></head>
 <body>
 <header class="cab" id="cab">
@@ -296,7 +322,7 @@ const $=s=>document.getElementById(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const linkar=t=>esc(t).replace(/(https?:\/\/[^\s<)]+)/g,'<a class="link" href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
 const url=m=>'/midia?id='+encodeURIComponent(ID)+'&arq='+encodeURIComponent(m.arq)+'&v='+m.v;
-const AMB=location.port&&!['8766','80','443'].includes(location.port);   // porta diferente da real: servidor de teste
+const AMB=location.port&&!['8766','8767','80','443'].includes(location.port);   // porta diferente da real: servidor de teste
 let D=null,aba='resumo',sig='',confTimer=null,sl=0;
 const SVG=(d,w=16)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const IC={ok:SVG('<path d="M5 12l5 5 9-10"/>',12),no:SVG('<path d="M6 6l12 12M18 6L6 18"/>',12),es:SVG('<path d="M12 6v6l3 2"/>',12),
@@ -324,7 +350,7 @@ async function carregar(){
 }
 const ehReel=()=>D.formato!=='Carrossel'&&D.formato!=='LinkedIn';
 const A_=()=>D.aprovacao_painel;
-const VID=()=>{const a=A_();return a&&a.video_postar&&['aprovacao','teste_ig','promovido','agendado','publicado'].includes(D.etapa)?a.video_postar:D.final};
+const VID=()=>{const a=A_();return a&&a.video_postar&&['conteudo','automacao','aprovacao','teste_ig','promovido','agendado','publicado'].includes(D.etapa)?a.video_postar:D.final};
 function abasDisponiveis(){const A=A_(),m=D.midia||{},t=[];
   t.push({id:'resumo',nome:D.etapa==='aprovacao'?'Aprovação':'Resumo',n:D.etapa==='aprovacao'&&A?A.checklist.faltam.length:0});
   if(ehReel()||D.narracao)t.push({id:'roteiro',nome:'Roteiro'});
@@ -334,7 +360,7 @@ function abasDisponiveis(){const A=A_(),m=D.midia||{},t=[];
   if(m.audio||m.broll||m.broll_2||m.final||(D.historico||[]).length||(A&&A.devolucao)||D.devolvido||(A&&A.devolvido))t.push({id:'arquivos',nome:'Arquivos e histórico'});
   return t}
 
-const ESTEIRA=[['roteiro','Roteiro'],['audio','Áudio'],['video','Vídeo'],['edicao','Edição'],['capa','Capa'],['aprovacao','Aprovação'],['conteudo','Conteúdo Site'],['automacao','Automação'],['teste_ig','Reel de Teste'],['promovido','Promovidos']];
+const ESTEIRA=[['roteiro','Roteiro'],['audio','Áudio'],['video','Vídeo'],['edicao','Edição'],['capa','Capa'],['conteudo','Conteúdo Site'],['automacao','Automação'],['aprovacao','Aprovação'],['teste_ig','Reel de Teste'],['promovido','Promovidos']];
 const ETAPA_ALIAS={finalizado:'conteudo',finalizacao:'conteudo',agendado:'promovido',reprovado:'teste_ig'};
 function pctCk(){const A=A_();if(!A)return null;const it=A.checklist.itens;return{tot:it.length,ok:it.filter(i=>i.ok===true).length,no:A.checklist.faltam.length,pend:it.filter(i=>i.ok===null).length}}
 function estado(){const A=A_(),k=pctCk(),e=D.etapa;
@@ -347,6 +373,7 @@ function estado(){const A=A_(),k=pctCk(),e=D.etapa;
   if(A&&A.devolvido&&A.devolvido.nota&&e!=='aprovacao')return{pill:'Devolvido',cor:'espera'};
   return{pill:String(D.etapa_nome||e).replace(/^\d+(\.\d+)?\s*-\s*/,''),cor:'suave'}}
 function cabecalho(){
+  document.body.classList.toggle('limpa',limpa());
   $('cod').textContent=D.codigo||D.palavra||ID;$('tit').textContent=D.titulo||'';$('tit').title=D.titulo||'';
   document.title=(AMB?'[TESTE] ':'')+`${D.codigo||ID} · ${D.palavra||''} · Card`;
   const st=estado();
@@ -368,9 +395,12 @@ function montar(primeira){
   barra();
   mostrar(aba,false);
 }
-function renderPaineis(T){const sg=JSON.stringify([D.etapa,D.aprovacao_painel,D.agendamento,D.legenda,D.variacoes]);
+function renderPaineis(T){const sg=assinatura(D);
   for(const t of T){const el=$('p-'+t.id);if(!el)continue;
-    if(t.id==='resumo'){const col=el.querySelector('.col');if(col)col.innerHTML=htmlResumo(true);else el.innerHTML=htmlResumo()}
+    if(t.id==='resumo'){let col=el.querySelector('.col');if(!col){el.innerHTML=htmlResumo();col=el.querySelector('.col')}
+      if(!limpa())col.innerHTML=htmlResumo(true);
+      else{if(!$('acoes'))col.innerHTML='<div class="inf" id="inf"></div><div class="acoes" id="acoes"></div>';
+        if(!col.querySelector('select:focus'))$('inf').innerHTML=htmlLimpa()}}
     else if(t.id==='roteiro'&&!el.__ok){el.innerHTML=htmlRoteiro();el.__ok=1;if(ehReel()){const x=$('oxn');window.OriginalXNosso.render(x,ID,{conta:D.conta,url:m=>url(m)}).then(ok=>{$('oxn-vazio').hidden=!!ok})}}
     else if(t.id==='legendas')el.innerHTML=htmlLegendas();
     else if(t.id==='automacao')el.innerHTML=htmlAutomacao();
@@ -430,11 +460,36 @@ function htmlResumo(soCol){const A=A_();
     dir=`<div class="cartao banner ${bk}" role="status"><div class="bl"><span class="bi">${SVG(bi,20)}</span><div><b>${esc(bt)}</b><span class="bs">${esc(bs)}</span></div></div><div class="medidor"><div class="segs" aria-hidden="true">${segs}</div><span class="t"><b>${k.ok}</b> de ${k.tot}</span></div></div>${errAg}${dv}${faltHtml}${okHtml}${detHtml}`}
   else{const nt=[D.aprovado_em&&'Roteiro aprovado em '+D.aprovado_em,D.agendado_em&&'Movido para Agendamento em '+D.agendado_em,D.publicado_em&&'Marcado como publicado em '+D.publicado_em].filter(Boolean);
     dir=`<div class="cartao"><h2>Situação</h2><dl class="kv"><dt>Etapa</dt><dd>${esc(D.etapa_nome||D.etapa)}</dd><dt>Data</dt><dd>${esc(dataBR(D.data))}</dd><dt>Palavra</dt><dd>${esc(D.palavra||'')}</dd><dt>Formato</dt><dd>${esc(D.formato||'')}</dd></dl>${nt.map(n=>`<p class="sub">${esc(n)}</p>`).join('')}${D.bloqueio?`<p class="erro">Bloqueado: ${esc(D.bloqueio)}</p>`:''}</div>
-      <div class="vazio">O checklist dos 7 itens aparece a partir da etapa de Edição.</div>`}
+      <div class="vazio">O checklist aparece a partir da etapa de Edição.</div>`}
+  if(limpa())dir='';
   return soCol?dir:`<div class="res"><section class="med" aria-label="Mídia do card">${htmlMidia()}</section><section class="col" aria-label="Conferência">${dir}</section></div>`}
 function ligarResumo(){const e=$('slesq'),d=$('sldir'),S=D.slides||[];
   if(e)e.onclick=()=>{sl=Math.max(0,sl-1);rerender()};if(d)d.onclick=()=>{sl=Math.min(S.length-1,sl+1);rerender()}}
 function rerender(){const m=document.querySelector('#p-resumo .med');if(m){m.innerHTML=htmlMidia();ligarResumo()}}
+
+/* ---------- Single limpa: Aprovação até Reel de Teste (só com servidor que manda `programacao`) ---------- */
+const APROVADO=['conteudo','automacao','teste_ig'];
+const limpa=()=>!!(D&&ehReel()&&D.programacao&&(D.etapa==='aprovacao'||APROVADO.includes(D.etapa)));
+const assinatura=d=>JSON.stringify([d.etapa,d.aprovacao_painel,d.agendamento,d.legenda,d.variacoes,d.programacao]);
+const quandoTxt=q=>{if(!q)return'';const m=q.slice(14,16);return`${q.slice(8,10)}/${q.slice(5,7)} às ${q.slice(11,13)}h${m&&m!=='00'?m:''}`};
+let trocando=false;
+const passosHtml=P=>`<ul class="passos">${[['Página',P.pagina],['DM',P.dm],['Aprovado',P.aprovado],['Programado',P.programado]].map(x=>`<li class="${x[1]?'ok':''}" aria-label="${x[0]}: ${x[1]?'pronto':'falta'}">${x[0]}</li>`).join('')}</ul>`;
+function htmlLimpa(){const P=D.programacao||{},A=A_(),h=`<h2>${esc(D.titulo||D.palavra||ID)}</h2>`;
+  if(D.etapa==='aprovacao'){const falt=A?A.checklist.itens.filter(i=>i.ok!==true):[],dv=A&&A.devolvido&&A.devolvido.nota;
+    return h+passosHtml(P)+(P.proximo?`<p class="quando">Previsto ${esc(quandoTxt(P.proximo))}</p>`:'')+(dv?`<p class="sub">Você pediu: ${esc(dv)}</p>`:'')
+      +(falt.length?`<ul class="cartao faltas" style="padding:0;gap:0">${falt.map(i=>{const q=i.ok===false?'no':'espera';return`<li class="${q}">${SVG(q==='no'?IC_NO:IC_ES,24)}<div><b>${esc(i.nome)}</b><span class="mot">${linkar(i.motivo)}</span></div></li>`}).join('')}</ul>`:'')}
+  const escolher=P.pode_trocar&&(trocando||P.perdeu);
+  const sel=escolher?`<select id="hsel" aria-label="Novo horário"><option value="">Escolher horário</option>${(P.livres||[]).map(q=>`<option value="${esc(q)}">${esc(quandoTxt(q))}</option>`).join('')}</select>`:'';
+  const tro=P.pode_trocar&&!P.perdeu?`<button type="button" class="lk" id="htrocar" aria-expanded="${escolher}">${trocando?'cancelar':P.quando?'trocar':'escolher horário'}</button>`:'';
+  return h+passosHtml(P)
+    +(P.perdeu?`<p class="erro">Perdeu o horário: escolha outro</p>`:'')
+    +`<p class="quando">${P.quando?`${P.programado?'Agendado':'Previsto'} ${esc(quandoTxt(P.quando))}`:'Sem horário'}${tro}</p>${sel}`
+    +(P.erro?`<p class="erro">${esc(P.erro)}</p>`:'')}
+document.addEventListener('click',e=>{if(e.target.closest('#htrocar')){trocando=!trocando;$('inf').innerHTML=htmlLimpa();const x=$('hsel');if(x)x.focus()}});
+document.addEventListener('change',async e=>{if(e.target.id!=='hsel'||!e.target.value)return;const q=e.target.value;e.target.blur();
+  try{const{r,j}=await post('/horario?id='+encodeURIComponent(ID),{programar_para:q});
+    if(!r.ok||j.ok===false)toast(j.erro||'Não consegui trocar o horário.');else{trocando=false;toast('Previsto '+quandoTxt(j.programar_para))}
+    await recarregar(true)}catch(_){toast('Sem resposta do servidor.')}});
 
 /* ---------- Roteiro ---------- */
 function htmlRoteiro(){const n=(D.narracao||(A_()&&A_().narracao)||'').trim();
@@ -542,15 +597,16 @@ let devAberto=false,confirmando=false,erroHtml='',devEtapa='',devNota='',devErr=
 function filaHtml(){const i=posFila(),n=FILA.length;
   if(vazia||!D||D.etapa!=='aprovacao'||i<0)return'';
   return`<div class="fila" id="fila" role="navigation" aria-label="Fila de aprovação"><button class="seta" id="fant" type="button" aria-label="Card anterior" title="Card anterior da fila (tecla ←)" ${i===0?'disabled':''}>${IC.esq}</button><span class="fila-t" aria-live="polite">${i+1} de ${n}</span><button class="seta" id="fprox" type="button" aria-label="Próximo card" title="Próximo card da fila (tecla →)" ${i===n-1?'disabled':''}>${IC.dir}</button></div>`}
-function barra(){const el=$('barra'),A=A_();let h='';
+function barra(){const lp=limpa()&&!!$('acoes'),el=$(lp?'acoes':'barra'),A=A_();let h='';
   const foco=el.querySelector('textarea:focus,select:focus');if(foco)return;
   const ativo=document.activeElement&&el.contains(document.activeElement)?document.activeElement.id:'';
+  if(lp){$('barra').hidden=true;$('barra').innerHTML=''}
   if(D.etapa==='aprovacao'&&A){const no=A.checklist.faltam.length,pend=A.checklist.itens.some(i=>i.ok===null),bloq=no||pend,pv=A.previsto||{},ets=A.etapas_devolver||[];
-    if(!ets.some(e=>e.id===devEtapa))devEtapa=(ets.find(e=>e.id==='conteudo')||ets[0]||{}).id||'';
+    if(!ets.some(e=>e.id===devEtapa))devEtapa=(ets.find(e=>e.id==='edicao')||ets[0]||{}).id||'';
     const quando=pv.data?dataBR(pv.data,pv.hora):'',nc=(pv.canais||[]).length,nomeEt=(ets.find(e=>e.id===devEtapa)||{nome:''}).nome.replace(/^\d+(\.\d+)?\s*-\s*/,'');
-    const est=confirmando?`<b>Confirmar a aprovação?</b><span>${quando?esc(quando)+(nc?', nos '+nc+' canais':'')+'. ':''}Grava a aprovação do vídeo final e da capa, move o card para Conteúdo Site (depois vêm a automação e o Reel de Teste só no Instagram) e abre o próximo.</span>`
-      :bloq?`<b>Aprovação indisponível</b><span>${no?'Faltam '+no+' '+(no===1?'item':'itens')+' dos 7 para poder aprovar o teste.':'Conferindo a página do site.'}</span>`
-      :`<b>Pronto para aprovar</b><span>Aprovar grava a aprovação, move o card para Conteúdo Site e abre o próximo da fila.</span>`;
+    const est=confirmando?`<b>Confirmar a aprovação?</b><span>${quando?esc(quando)+(nc?', nos '+nc+' canais':'')+'. ':''}Grava a aprovação do vídeo final e da capa, reserva o próximo horário livre, move o card para Reel de Teste (só Instagram) e abre o próximo.</span>`
+      :bloq?`<b>Aprovação indisponível</b><span>${no?'Faltam '+no+' '+(no===1?'item':'itens')+' para poder aprovar o teste.':'Conferindo a página do site.'}</span>`
+      :`<b>Pronto para aprovar</b><span>Aprovar grava a aprovação, move o card para Reel de Teste e abre o próximo da fila.</span>`;
     h=`<div class="barra-in">
       <div class="dev" id="apdev" role="group" aria-label="Devolver card" ${devAberto?'':'hidden'}><div style="display:flex;flex-direction:column;gap:10px"><span class="rot" id="apet-l">Devolver para qual etapa?</span>
         <div class="etp" role="group" aria-labelledby="apet-l">${ets.map(e=>`<button type="button" data-etapa="${esc(e.id)}" aria-pressed="${e.id===devEtapa}">${esc(e.nome.replace(/^\d+(\.\d+)?\s*-\s*/,''))}</button>`).join('')}</div></div>
@@ -559,10 +615,17 @@ function barra(){const el=$('barra'),A=A_();let h='';
       ${erroHtml?`<div class="erro" role="alert">${erroHtml}</div>`:''}
       <div class="lin"><div class="esq">${filaHtml()}<div class="est" aria-live="polite">${est}</div></div>
       <div class="dir"><button class="bt sec" id="bdev" type="button" aria-expanded="${devAberto}" aria-controls="apdev">Devolver</button><button class="bt pri ${confirmando?'confirma':''}" id="bapr" type="button" ${bloq?'disabled':''}>${confirmando?'Confirmar agendamento':'Aprovar'}</button></div></div></div>`}
+  if(lp&&D.etapa==='aprovacao'&&A){const bloq=A.checklist.faltam.length||A.checklist.itens.some(i=>i.ok===null);
+    const devHtml=h.slice(h.indexOf('<div class="dev"'),h.indexOf('<div class="lin"><div class="esq">'));
+    h=`<div class="botoes"><button class="bt pri ${confirmando?'confirma':''}" id="bapr" type="button" ${bloq?'disabled':''}>${confirmando?'Confirmar':'Aprovar'}</button><button class="bt sec" id="bdev" type="button" aria-expanded="${devAberto}" aria-controls="apdev">Devolver</button>${filaHtml()}</div>${erroHtml?`<div class="erro" role="alert">${erroHtml}</div>`:''}${devHtml}`}
+  else if(lp){const outro=FILA.find(x=>x.id!==ID);
+    h=`${erroHtml?`<div class="erro" role="alert">${erroHtml}</div>`:''}<div class="botoes">${outro?'<button class="bt sec" id="bprox" type="button">Próximo da fila</button>':''}<button class="lk ${confirmando?'confirma':''}" id="bpub" type="button">${confirmando?'Confirmar: marcar como publicado':'Marcar como publicado'}</button></div>`}
   else if(D.etapa==='roteiro'){h=`<div class="barra-in">${erroHtml?`<div class="erro" role="alert">${erroHtml}</div>`:''}<div class="lin"><div class="esq"><div class="est"><b>${D.bloqueio?'Aprovação bloqueada':'Roteiro aguardando aprovação'}</b><span>${D.bloqueio?esc(D.bloqueio):'Aprovar começa a esteira de produção deste card.'}</span></div></div><div class="dir"><button class="bt pri ${confirmando?'confirma':''}" id="bro" ${D.bloqueio?'disabled':''}>${confirmando?'Confirmar aprovação do roteiro':'Aprovar roteiro'}</button></div></div></div>`}
   else if(['conteudo','finalizado','automacao','agendado','promovido'].includes(D.etapa)){h=`<div class="barra-in">${erroHtml?`<div class="erro" role="alert">${erroHtml}</div>`:''}<div class="lin"><div class="esq"><div class="est"><b>${D.etapa==='agendado'?'Agendado':esc(String(D.etapa_nome||'').replace(/^\d+(\.\d+)?\s*-\s*/,''))}</b><span>Marcar como publicado só registra a data no painel. Nada é postado.</span></div></div><div class="dir"><button class="bt sec ${confirmando?'confirma':''}" id="bpub">${confirmando?'Confirmar: marcar como publicado':'Marcar como publicado'}</button></div></div></div>`}
   else if(A&&A.devolvido&&A.devolvido.nota&&D.etapa!=='publicado'){h=`<div class="barra-in"><div class="lin"><div class="esq"><div class="est"><b>Devolvido para ${esc(A.devolvido.etapa||'uma etapa anterior')}</b><span>Aprovar fica indisponível até a nova versão chegar.</span></div></div><div class="dir"><button class="bt pri" id="bapr0" type="button" disabled>Aprovar</button></div></div></div>`}
-  el.hidden=!h;el.innerHTML=h;document.body.classList.toggle('com-barra',!!h);
+  el.hidden=!h;el.innerHTML=h;document.body.classList.toggle('com-barra',!!h&&!lp);
+  const fixa=lp&&D.etapa==='aprovacao';if(lp)el.classList.toggle('fixa',fixa);document.body.classList.toggle('com-acoes',fixa);
+  const bx=$('bprox');if(bx)bx.onclick=()=>{const o=FILA.find(x=>x.id!==ID);if(o)irPara(o.id)};
   const b=$('bapr');if(b)b.onclick=aprovar;const bd=$('bdev');if(bd){bd.onclick=()=>{devAberto=!devAberto;$('apdev').hidden=!devAberto;bd.setAttribute('aria-expanded',devAberto);if(devAberto)$('apnota').focus()};$('bdevx').onclick=()=>{devAberto=false;devErr='';$('apdev').hidden=true;bd.setAttribute('aria-expanded','false');bd.focus()};$('bdevok').onclick=devolver;
     $('apnota').oninput=e=>{devNota=e.target.value;if(devErr){devErr='';$('aperr').textContent=''}};
     document.querySelectorAll('.etp button').forEach(x=>x.onclick=()=>{devEtapa=x.dataset.etapa;document.querySelectorAll('.etp button').forEach(y=>y.setAttribute('aria-pressed',y===x));$('bdevet').textContent=x.textContent})}
@@ -602,10 +665,11 @@ async function seguir(texto,j,antes){let prox=j&&j.proximo;
   else{toast(texto,6000);telaVazia(texto+'. Não há mais nenhum Reel esperando a sua aprovação.')}}
 async function aprovar(){
   erroHtml='';if(!armar())return;
-  const b=$('bapr');b.disabled=true;const antes=FILA.slice();
-  try{const{r,j}=await post('/mover?id='+encodeURIComponent(ID)+'&etapa=conteudo');
-    if(!r.ok||j.ok===false){erroHtml='Não foi aprovado. '+falhas(j,'O servidor recusou a aprovação.');barra();$('barra').scrollIntoView({block:'end'});return}
-    await seguir('Aprovado: '+(D.codigo||ID),j,antes)}
+  const b=$('bapr');b.disabled=true;const antes=FILA.slice(),novo=!!D.programacao;
+  try{const{r,j}=await post('/'+(novo?'aprovar':'mover')+'?id='+encodeURIComponent(ID)+(novo?'':'&etapa=teste_ig'));
+    if(!r.ok||j.ok===false){erroHtml='Não foi aprovado. '+falhas(j,'O servidor recusou a aprovação.');barra();return}
+    if(!novo)return await seguir('Aprovado: '+(D.codigo||ID),j,antes);
+    toast('Aprovado. Previsto '+quandoTxt(j.programar_para));aba='resumo';await carregarFila();await recarregar(true)}
   catch(e){erroHtml='Sem resposta do servidor. O servidor.py está rodando?';barra()}}
 async function devolver(){const e=devEtapa,nota=$('apnota').value.trim(),er=$('aperr');er.textContent='';devErr='';
   if(!nota){devErr='Escreva o que precisa mudar para poder devolver.';er.textContent=devErr;$('apnota').focus();return}
@@ -623,13 +687,13 @@ async function publicar(){erroHtml='';if(!armar())return;
     toast('Marcado como publicado: '+(D.codigo||ID));await recarregar(true)}catch(_){erroHtml='Sem resposta do servidor.';barra()}}
 
 async function recarregar(forcar){if(vazia)return;let r;try{r=await fetch('/previa-dados?id='+encodeURIComponent(ID),{cache:'no-store'})}catch(_){return}if(!r.ok)return;
-  const nd=await r.json(),ns=JSON.stringify([nd.etapa,nd.aprovacao_painel,nd.agendamento,nd.legenda,nd.variacoes]);if(!forcar&&ns===sig)return;
+  const nd=await r.json(),ns=assinatura(nd);if(!forcar&&ns===sig)return;
   D=nd;
   if(D.etapa==='aprovacao')carregarFila();
   const antes=document.querySelectorAll('.painel').length,T=abasDisponiveis();
   if(T.length!==antes){montar(true)}else{cabecalho();renderPaineis(T);barra();mostrar(aba,false)}
 }
-setInterval(()=>{if(D&&!vazia&&!document.hidden&&!confirmando&&(['aprovacao','agendado','teste_ig'].includes(D.etapa)||(D.aprovacao_painel&&D.aprovacao_painel.checklist.itens.some(i=>i.ok===null))))recarregar(false)},5000);
+setInterval(()=>{if(D&&!vazia&&!document.hidden&&!confirmando&&(['aprovacao','conteudo','automacao','agendado','teste_ig'].includes(D.etapa)||(D.aprovacao_painel&&D.aprovacao_painel.checklist.itens.some(i=>i.ok===null))))recarregar(false)},5000);
 carregar();
 </script>
 </body></html>

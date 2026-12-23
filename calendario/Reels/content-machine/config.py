@@ -1,7 +1,7 @@
 """Loader único da configuração do painel (sem dependências externas).
 
 Procura config.json na raiz do projeto (derivada deste arquivo, nunca caminho fixo) e cai para config.example.json.
-Valida as chaves obrigatórias com mensagem clara. Esquema: docs/open-source/config.schema.json.
+Valida as chaves obrigatórias com mensagem clara. Esquema: docs/config.schema.json.
 """
 import os, json
 
@@ -10,7 +10,8 @@ RAIZ_PROJETO = os.path.dirname(os.path.dirname(os.path.dirname(AQUI)))   # conte
 OBRIGATORIAS = [("marca", "nome"), ("marca", "handle"), ("painel", "porta"), ("tts", "voice_id"), ("tts", "model_id"),
                 ("avatar", "look_id"), ("canais", "reels"), ("canais", "carrosseis"), ("canais", "linkedin")]
 PADRAO = {"marca": {"apresentador": "", "idioma": "pt-BR"}, "painel": {"modo_teste": False, "somente_leitura": False},
-          "tts": {"nome": "", "prefixo": ""}, "avatar": {"resolucao": "1920x1080"}, "sessoes": {"site": ""}, "caminhos": {"memoria_dir": ""}}
+          "tts": {"nome": "", "prefixo": ""}, "avatar": {"resolucao": "1920x1080"}, "sessoes": {"site": ""}, "caminhos": {"memoria_dir": ""},
+          "teste_gancho": {"horas": [9, 13, 18], "fuso_horas": -3}}
 
 class ConfigErro(Exception): pass
 
@@ -39,6 +40,12 @@ def carregar(caminho=None):
     if not isinstance(c["painel"]["porta"], int): raise ConfigErro("%s: painel.porta deve ser inteiro." % p)
     for e in ("reels", "carrosseis", "linkedin"):
         if not isinstance(c["canais"][e], list): raise ConfigErro("%s: canais.%s deve ser uma lista." % (p, e))
+    tg = c["teste_gancho"]; hs = tg["horas"]
+    if not isinstance(hs, list) or not hs or any(type(h) is not int or not 0 <= h <= 23 for h in hs):
+        raise ConfigErro("%s: teste_gancho.horas deve ser uma lista de horas inteiras de 0 a 23 (ex.: [9, 13, 18])." % p)
+    tg["horas"] = sorted(set(hs)); fz = tg["fuso_horas"]
+    if isinstance(fz, bool) or not isinstance(fz, (int, float)) or not -12 <= fz <= 14:
+        raise ConfigErro("%s: teste_gancho.fuso_horas deve ser um número de -12 a 14 (ex.: -3)." % p)
     c["_origem"] = p
     return c
 

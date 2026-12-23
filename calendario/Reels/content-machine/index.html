@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Content Machine</title><script>if(location.port&&!["8766","80","443"].includes(location.port))addEventListener("DOMContentLoaded",()=>{document.title="[TESTE] "+document.title})</script>
+<title>Content Machine</title><script>if(location.port&&!["8766","8767","80","443"].includes(location.port))addEventListener("DOMContentLoaded",()=>{document.title="[TESTE] "+document.title})</script>
 <link rel="icon" href="simbolo.svg">
 <style>
 /* Tokens do design system (troque pelos da sua marca). Tema escuro: padrão de tela de operador. */
@@ -302,6 +302,7 @@ details.dobra>summary .tt{flex:none}
 .card.kc.sel{border-color:var(--ink-2)}
 /* No quadro: data em bloco à esquerda (dia grande + mês), conteúdo no meio, ícone redondo de estado à direita. */
 .card.kc:not(.post){flex-direction:row;align-items:flex-start;gap:12px;padding:12px 12px 12px 8px}
+.kc-hora{margin:0;font:500 12px/16px var(--sans);font-variant-numeric:tabular-nums;color:var(--ink)}
 .kc-dia{flex:0 0 44px;display:flex;flex-direction:column;align-items:center;gap:2px}
 .kc-dia b{font:500 22px/24px var(--sans);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ink)}
 .kc-dia i{font:500 11px/14px var(--mono);font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-right:-.14em}
@@ -331,7 +332,7 @@ details.dobra>summary .tt{flex:none}
 .kc-top,.kc-pe{display:flex;align-items:center;justify-content:space-between;gap:8px;height:16px;min-width:0}
 .kc-kw{flex:none;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 6px;font:500 10px/14px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);background:var(--surface-0);border:1px solid var(--border);border-radius:var(--r-sm)}
 .kc-data{flex:none;font:400 12px/16px var(--sans);font-variant-numeric:tabular-nums;color:var(--ink-3);white-space:nowrap}
-/* Variações de gancho no card: chips de letra + rótulo curto (21/12). */
+/* Variações de gancho no card: chips de letra + rótulo curto . */
 .kc-var{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
 .kc-vcs{flex:none;display:inline-flex;gap:3px}
 .kc-vc{box-sizing:border-box;width:18px;height:18px;display:grid;place-items:center;border:1px solid var(--border-strong);border-radius:4px;font:500 10px/1 var(--sans);font-style:normal;color:var(--ink-3);background:transparent}
@@ -363,7 +364,7 @@ details.dobra>summary .tt{flex:none}
 .card.post{flex-direction:column;align-items:stretch;gap:4px;margin:0;padding:8px;background:var(--surface-2);border:1px solid var(--border);border-radius:6px}
 .card.post:hover{background:var(--surface-2);border-color:var(--border-strong)}
 .card.post.sel{background:var(--surface-2);border-color:var(--ink-2)}
-.kc-hora{font:500 11px/16px var(--mono);font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.kc-hora{margin:0 0 2px;font:600 15px/20px var(--sans);font-variant-numeric:tabular-nums;color:var(--ink)}
 .kc-fmt{display:none}
 .fmt-tag{flex:none;display:inline-flex;align-items:center;gap:4px;height:16px;padding:0 5px;border:1px solid var(--border-strong);border-radius:var(--r-sm);font:500 10px/14px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);white-space:nowrap}
 .fmt-tag svg{display:block;width:11px;height:11px}
@@ -618,6 +619,7 @@ a.mini.lk{display:inline-flex;align-items:center;text-decoration:none;border-rad
 .col.vaziac.alvo{flex-basis:280px;width:280px}
 .col.vaziac.alvo .cab{flex-direction:row;padding:0 12px;height:44px;border-bottom:1px solid var(--border)}.col.vaziac.alvo .cab h2{writing-mode:horizontal-tb;color:var(--ink)}
 .col:is([data-c=finalizado],[data-c=conteudo],[data-c=automacao],[data-c=aprovacao],[data-c=agendado],[data-c=publicado]) .kc-tem{display:none}   /* post pronto: a data do agendamento vale mais que os ícones de mídia */
+.col:is([data-c=teste_ig],[data-c=publicado]):not(.vaziac){flex-basis:320px;width:320px}.col:is([data-c=teste_ig],[data-c=publicado]) .card.kc{gap:14px}.col[data-c=teste_ig] .kc-corpo{gap:8px;align-self:center}
 @media(max-width:900px){.quadro{padding:16px 16px 8px}.prod-top{gap:12px}}
 @media(max-width:560px){.ft{padding:0 10px}.ft span{display:none}.col{flex-basis:248px;width:248px}}
 /* ---------- Produção: modo Kanban/Calendário, logos de plataforma, selo mLabs ---------- */
@@ -1041,12 +1043,12 @@ function infoStatus(r){const j=r.job||{},T=etapaTxt(r);
   if(semLegenda(r))return['er','Sem legenda: falta a seção "## Legenda" no roteiro'];
   if(r.etapa==='roteiro')return r.roteiro_existe?['','Aguardando aprovação']:['','Roteiro ainda não escrito'];
   if(ehLinkedin(r)&&['imagens','edicao','finalizacao'].includes(r.etapa))return['','Em andamento · manual'];
-  if(r.etapa==='automacao'&&(r.aprovacao_falta||[]).length)return['er','Falta para o Reel de Teste: '+r.aprovacao_falta.join('; ')];
+  if(r.etapa==='automacao'&&(r.aprovacao_falta||[]).length)return['er','Falta para a Aprovação: '+r.aprovacao_falta.join('; ')];
   if(T){if(j.status==='fazendo')return['fz',T.faz+(j.mensagem?' · '+j.mensagem:''),1];if(j.status==='pronto')return['ok',T.ok];if(j.status==='erro')return['er',T.erro+': '+(j.mensagem||'sem mensagem')];
     return['',T.fila]}
   if(r.etapa==='finalizado')return['ok','Finalizado'];
   if(r.etapa==='aprovacao'){const s=r.aprovacao_resumo;if(s&&s.faltam&&s.faltam.length)return['er','Aprovação: falta '+s.faltam.length+' '+(s.faltam.length===1?'item':'itens')];return['ok','Aguardando a sua aprovação']}
-  if(r.etapa==='teste_ig'){const t=r.teste_ig||{},jt=r.job_teste_ig;if(jt&&jt.status==='erro')return['er','Erro no teste: '+(jt.mensagem||'sem mensagem')];return t.veredicto&&t.veredicto!=='aguardando'?[t.veredicto==='morto'?'er':'ok','Teste IG: '+vTxt(t)]:jt&&['pendente','fazendo'].includes(jt.status)?['fz','Postando o teste no Instagram…',1]:['','Teste IG: aguardando leitura (2 a 4 h)']}
+  if(r.etapa==='teste_ig'){const t=r.teste_ig||{},jt=r.job_teste_ig;if(jt&&jt.status==='erro')return['er','Erro no teste: '+(jt.mensagem||'sem mensagem')];return t.veredicto&&t.veredicto!=='aguardando'?[t.veredicto==='morto'?'er':'ok','Teste IG: '+vTxt(t)]:jt&&['pendente','fazendo'].includes(jt.status)?['','Falta programar: aprovado, ainda não está no mLabs']:r.horario&&!jaPassou(r.horario)?['ok','Programado: já está no mLabs']:['','Em teste: aguardando a leitura (2 a 4 h depois de postar)']}
   if(r.etapa==='reprovado')return['er','Reprovado no teste do gancho'];
   if(r.etapa==='promovido')return['ok','Promovido · TikTok, Instagram e Shorts'];
   if(r.etapa==='agendado'){const a=r.agendamento,ja=r.job_agendamento;if(ja&&ja.status==='erro')return['er','Erro no agendamento: '+(ja.mensagem||'sem mensagem')];if(a&&a.erro)return['er','Agendamento com erro: '+a.erro];
@@ -1059,10 +1061,17 @@ function linhaStatus(r){const[c,t,spin]=infoStatus(r);return`<span class="st ${c
 function classeCard(r){const j=r.job||{};return j.status==='fazendo'?'fazendo':j.status==='erro'?'travado':''}
 
 /* Publicação (data e hora de postagem) e formato. Sem `publicacao`, vale a data da pauta e não há hora. */
-const dataPub=r=>(r.publicacao&&r.publicacao.data)||r.data||'';   // '' = sem data (o autor define depois)
-const chavePub=r=>dataPub(r)+' '+(horaPub(r)||'99:99');
+const postadoEm=r=>{const p=r.etapa==='publicado'&&!r.horario&&!(r.publicacao&&r.publicacao.data)&&!r.data&&(r.post_publicado||{}).publicado_em;return p&&/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(p)?p:''};   // publicado sem data na pauta: vale a hora real do post
+const dataPub=r=>(r.horario&&r.horario.quando.slice(0,10))||postadoEm(r).slice(0,10)||(r.publicacao&&r.publicacao.data)||r.data||'';   // '' = sem data (o autor define depois)
+const chavePub=r=>r.horario?r.horario.quando.slice(0,10)+' '+r.horario.quando.slice(11,16):dataPub(r)+' '+(horaPub(r)||'99:99');
+/* Data e hora do card aprovado: "12/01 às 09h". "Agendado" só com confirmação do mLabs; antes, "Previsto". */
+const horarioTxt=h=>{const q=h.quando,m=q.slice(14,16);return`${h.confirmado?'Agendado':'Previsto'} ${q.slice(8,10)}/${q.slice(5,7)} às ${q.slice(11,13)}h${m&&m!=='00'?m:''}`};
+/* Dia e hora em destaque no card aprovado: "Hoje · 13h", "Amanhã · 09h", "Seg 12/01 · 09h". */
+const horarioCurto=h=>{const q=h.quando,m=q.slice(14,16),d=new Date(q.slice(0,10)+'T00:00:00'),n=Math.round((d-new Date(hojeISO()+'T00:00:00'))/864e5);
+  return`${n===0?'Hoje':n===1?'Amanhã':DSEM[d.getDay()].replace(/^./,c=>c.toUpperCase())+' '+q.slice(8,10)+'/'+q.slice(5,7)} · ${q.slice(11,13)}h${m&&m!=='00'?m:''}`};
+const jaPassou=h=>new Date(h.quando)<new Date();
 const cmpPub=(a,b)=>chavePub(a).localeCompare(chavePub(b))||String(a.id).localeCompare(String(b.id));
-const horaPub=r=>(r.publicacao&&r.publicacao.hora)||'';
+const horaPub=r=>(r.horario&&r.horario.quando.slice(11,16))||postadoEm(r).slice(11,16)||(r.publicacao&&r.publicacao.hora)||'';
 const ehCarrossel=r=>r.formato==='Carrossel';
 const ehLinkedin=r=>r.formato==='LinkedIn';
 const ehSlides=r=>ehCarrossel(r)||ehLinkedin(r);   // peça de imagens (slides): carrossel e LinkedIn
@@ -1093,7 +1102,7 @@ function estadoCls(r){const st=r.alerta?'erro':(r.job||{}).status;
   if(semLegenda(r)||(r.etapa==='agendado'&&r.agendamento&&r.agendamento.erro))return'er';
   return st==='erro'?'er':st==='fazendo'?'agora':st==='pronto'||(FASE_POS.includes(r.etapa)&&!etapaTxt(r))?'ok':etapaTxt(r)?'fila':''}
 const minusc=t=>/^B-/.test(t)?t:t.charAt(0).toLowerCase()+t.slice(1);
-function estadoHtml(r,plano){const t=minusc((plano?estadoPlano(r):infoStatus(r))[1]),curto=t.split(':')[0];return`<span class="est ${estadoCls(r)}" title="${esc(t)}"><i class="pt"></i><span class="tx">${esc(curto)}</span></span>`}
+function estadoHtml(r,plano){const t=minusc((plano?estadoPlano(r):infoStatus(r))[1]),v=r.etapa==='teste_ig'&&(r.teste_ig||{}).veredicto,curto=v&&v!=='aguardando'&&/^teste ig/i.test(t)?v+(r.teste_ig.skip!=null&&r.teste_ig.skip!==''?' · skip '+Math.round(r.teste_ig.skip)+'%':''):t.split(':')[0];return`<span class="est ${estadoCls(r)}" title="${esc(t)}"><i class="pt"></i><span class="tx">${esc(curto)}</span></span>`}
 /* Ícones miúdos do que já existe na pasta: áudio, B-rolls, vídeo final. */
 const MINI={audio:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 6.5v3M6 4v8M9 5.5v5M12 3.5v9"/></svg>',
   video:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="2.5" y="3.5" width="11" height="9" rx="1.5"/><path d="M7 6.3v3.4L9.8 8z" fill="currentColor"/></svg>',
@@ -1135,19 +1144,19 @@ document.addEventListener('keydown',e=>{const t=e.target,ed=t&&(t.tagName==='INP
 function miniHtml(r){const src=r.thumb_card||r.thumb_video||'';if(!src)return'';
   const st=r.alerta?'erro':(r.job||{}).status,k=st==='erro'?'er':st==='fazendo'?'anel':'',pl=temPlayer(r),id=esc(r.id);
   return`<span class="kc-th${pl?' play':''}" ${pl?`role="button" aria-label="Assistir o vídeo" onclick="event.stopPropagation();if(!window.__arrastou)abrirNoPlayer('${id}')"`:''}><img src="${esc(src)}" alt="" loading="lazy" decoding="async" draggable="false" onerror="this.parentNode.remove()">${pl?`<i class="kc-pl" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10.25" stroke="currentColor" stroke-width="1.5"/><path d="M10 8.2v7.6l6-3.8z" fill="currentColor"/></svg></i>`:''}${k?`<i class="kc-st ${k}" title="${esc(estadoExtenso(r))}">${ICO[k]}</i>`:''}</span>`}
-/* Selo das variações de gancho (21/12): "A B C · B publicado". Só aparece em card que tem variacoes/. */
+/* Selo das variações de gancho: "A B C · B publicado". Só aparece em card que tem variacoes/. */
 function seloVar(r){const R=r.variacoes_resumo;if(!R)return'';const V=r.variacoes||[];
   const chip=(L,i)=>{const v=V[i]||{},morto=v.veredicto==='morto'||v.status==='reprovado',pub=!!((v.publicado||[]).length||v.no_ar),venc=!!v.promovida||v.veredicto==='vencedor'||v.veredicto==='vence',st=venc?'vencedor':morto?'morto':pub?'publicado':(v.status||'pendente'),
     tip=`${L}${v.original?' (original)':''} · ${st}${v.gancho?': '+v.gancho:''}`;
     return`<i class="kc-vc${venc?' win':''}${morto?' dead':''}${pub?' pub':''}" title="${esc(tip)}">${esc(L)}</i>`};
   const tot=R.total||(R.letras||[]).length,no=R.no_ar||R.publicadas||0,rot=tot+(tot===1?' gancho':' ganchos')+(no?' · '+no+' no ar':'');
   return`<div class="kc-var" title="${esc(R.texto_n||R.texto)}"><span class="kc-vcs">${(R.letras||[]).map(chip).join('')}</span><span class="kc-vr">${esc(rot)}</span></div>`}
-function card(r){const f=fmt(r);
-  return`<div class="card kc ${aberto===r.id?'sel':''}" role="button" tabindex="0" draggable="true" data-id="${esc(r.id)}" data-d="${esc(chavePub(r))}" aria-label="${esc(`${quando(r)} · ${r.palavra} · ${tituloCurto(r)} · ${estadoExtenso(r)}`)}" onclick="if(!window.__arrastou)abrir('${esc(r.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrir('${esc(r.id)}')}">
-    ${dataPub(r)?`<span class="kc-dia" title="${esc(quando(r))}"><b>${dataPub(r).slice(8,10)}</b><i>${MESES[+dataPub(r).slice(5,7)-1]}</i>${horaPub(r)?`<em>${esc(horaPub(r))}</em>`:''}${codSpan(r,'kc-cod')}</span>`:''}
-    <div class="kc-corpo"><div class="kc-top"><span class="kc-kw">${esc(r.palavra)}</span><span class="kc-ind">${numTxt(r)?`<span class="kc-num" title="Número da peça ${esc(numTxt(r))}">${esc(numTxt(r))}</span>`:''}${seloMlabs(r)}${platsHtml(estDoPost(r),'sm')}</span></div>
+function card(r){const f=fmt(r),tst=r.etapa==='teste_ig';   // Reel de Teste: só data, palavra, título e estado
+  return`<div class="card kc ${aberto===r.id?'sel':''}" role="button" tabindex="0" draggable="true" data-id="${esc(r.id)}" data-d="${esc(chavePub(r))}" aria-label="${esc(`${r.horario?horarioTxt(r.horario):quando(r)} · ${r.palavra} · ${tituloCurto(r)} · ${estadoExtenso(r)}`)}" onclick="if(!window.__arrastou)abrir('${esc(r.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrir('${esc(r.id)}')}">
+    ${dataPub(r)?`<span class="kc-dia" title="${esc(r.horario?horarioTxt(r.horario):quando(r))}"><b>${dataPub(r).slice(8,10)}</b><i>${MESES[+dataPub(r).slice(5,7)-1]}</i>${horaPub(r)?`<em>${esc(horaPub(r))}</em>`:''}${tst?'':codSpan(r,'kc-cod')}</span>`:''}
+    <div class="kc-corpo"><div class="kc-top"><span class="kc-kw">${esc(r.palavra)}</span>${tst?'':`<span class="kc-ind">${numTxt(r)?`<span class="kc-num" title="Número da peça ${esc(numTxt(r))}">${esc(numTxt(r))}</span>`:''}${r.etapa==='publicado'?'':seloMlabs(r)}${platsHtml(estDoPost(r),'sm')}</span>`}</div>
       <p class="kc-tit" title="${esc(r.gancho)}">${esc(tituloCurto(r))}</p>
-      ${seloVar(r)}<div class="kc-pe">${estadoHtml(r)}${r.etapa==='roteiro'&&avisoHash(r)?`<span class="kc-av" title="${esc('Legenda com '+avisoHash(r)+'. Ajuste a seção ## Legenda do roteiro.')}">#${esc(String(r.hashtags))}</span>`:temHtml(r)}</div></div>
+      ${seloVar(r)}<div class="kc-pe">${estadoHtml(r)}${r.etapa==='roteiro'&&avisoHash(r)?`<span class="kc-av" title="${esc('Legenda com '+avisoHash(r)+'. Ajuste a seção ## Legenda do roteiro.')}">#${esc(String(r.hashtags))}</span>`:tst?'':temHtml(r)}</div></div>
     ${miniHtml(r)||iconeHtml(r)}</div>`}
 function perto(r){if(FASE_POS.includes(r.etapa))return'';const d=dias(r);return d<0?'atrasado':d===0?'hoje':d===1?'amanhã':''}
 /* Mídia da pasta do Reel, servida pelo id (a pasta muda de coluna; o endereço não). */
@@ -1239,7 +1248,8 @@ function arquivoFinal(r){const m=r.midia||{};return ehSlides(r)?(m.folha||(m.sli
 let visao='semana',planRef=null,calHtml='';
 try{const v=localStorage.getItem('cm-plano-visao');if(v==='mes'||v==='semana')visao=v}catch(_){}
 const SLOTS_PADRAO=[{formato:'Reel',hora:'08:00'},{formato:'Carrossel',hora:'12:30'},{formato:'Reel',hora:'17:30'}];
-const slotsDia=()=>(D.slots_dia&&D.slots_dia.length)?D.slots_dia:SLOTS_PADRAO;
+/* Reels: grade do config.json (teste_gancho.horas), entregue pela API em D.slots_reels. As outras esteiras seguem D.slots_dia. */
+const slotsDia=()=>fmtSel==='reels'&&D.slots_reels&&D.slots_reels.length?D.slots_reels:(D.slots_dia&&D.slots_dia.length)?D.slots_dia:SLOTS_PADRAO;
 const periodoHora=h=>{const n=+String(h).slice(0,2);return n<12?'manhã':n<15?'meio-dia':'tarde'};
 const isoDe=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
 const dataDe=iso=>new Date(iso+'T00:00:00');
@@ -1261,10 +1271,11 @@ function estadoPost(r){const etapa=(colsDe(r).find(c=>c.id===r.etapa)||{}).nome|
   if(semLegenda(r))return{k:'bloq',t:'sem legenda',et:etapa,falta:'legenda no roteiro'};
   if(r.etapa==='roteiro')return{k:'aguard',t:'aguardando aprovação',et:etapa,falta:''};
   if(r.etapa==='aprovacao')return{k:'pronto',t:'aguardando sua aprovação',et:etapa,falta:''};
-  if(r.etapa==='teste_ig')return{k:'pronto',t:'teste no Instagram: '+((r.teste_ig||{}).veredicto||'aguardando'),et:etapa,falta:''};
+  if(r.etapa==='teste_ig')return{k:'pronto',t:r.horario?((r.teste_ig||{}).veredicto&&r.teste_ig.veredicto!=='aguardando'?'teste: '+r.teste_ig.veredicto:jaPassou(r.horario)?'em teste':(r.horario.confirmado?'programado ':'previsto ')+r.horario.quando.slice(11,16).replace(':','h')):'em teste',et:etapa,falta:''};
   if(r.etapa==='reprovado')return{k:'pronto',t:'reprovado no teste do gancho',et:etapa,falta:''};
   if(r.etapa==='promovido')return{k:'pronto',t:'promovido: TikTok, Instagram e Shorts',et:etapa,falta:''};
   if(r.etapa==='agendado')return{k:'pronto',t:r.agendamento&&!r.agendamento.erro?'agendado '+agendaTxt(r):'agendado',et:etapa,falta:''};
+  if((r.etapa==='conteudo'||r.etapa==='automacao')&&!ehSlides(r)&&!ehLinkedin(r))return{k:'prod',t:r.etapa==='conteudo'?'preparando a página':'ligando a DM',et:etapa,falta:''};
   if(['finalizado','conteudo','automacao'].includes(r.etapa)){const ok=pronto(r);
     return{k:ok?'pronto':'prod',t:ok?'pronto para postar':'finalizado',et:etapa,falta:!ok?falta(r):(r.revisao==='CONCERNS'?'material, rótulo de IA e conferência':'')}}
   return{k:'prod',t:'em produção',et:etapa,falta:''}}
@@ -1461,17 +1472,17 @@ function acoesHtml(r){const id=esc(r.id);let h='';
   const notas=[r.aprovado_em&&'Roteiro aprovado em '+r.aprovado_em,r.agendado_em&&'movido para Agendamento em '+r.agendado_em,r.publicado_em&&'marcado como publicado em '+r.publicado_em].filter(Boolean).join(' · ');
   if(r.etapa==='roteiro'&&r.bloqueio)h+=`<p class="ajuda">Aprovação bloqueada: ${esc(r.bloqueio)}. Quando o novo roteiro estiver pronto, o bloqueio é removido e o botão volta.</p>`;
   else if(semLegenda(r))h+=`<button class="bt pri" disabled title="${esc(MSG_SEM_LEGENDA)}">Aprovar roteiro</button><p class="ajuda" style="color:var(--danger)">Aprovação bloqueada: o roteiro está sem legenda. Escreva a seção "## Legenda" em ${esc(r.roteiro||'roteiro')} e o botão volta sozinho.</p>`;
-  else if(r.etapa==='roteiro'){const c=ehSlides(r),av=avisoHash(r),pr=c?'imagens':'audio',tx=ehLinkedin(r)?'o card vai para 2 - Criação de imagens; as etapas do LinkedIn são manuais (arraste o card)':c?'imagens, slides e pacote de postagem, até 5 - Finalizado':'áudio, vídeo, edição, produção de conteúdo e automação, até Agendamento';if(av)h+=`<p class="aviso-hash">Aviso: legenda com ${esc(av)}. Não bloqueia a aprovação.</p>`;h+=`<button class="bt pri" onclick="mover('${id}','${pr}')" title="Começa a esteira: ${tx}">Aprovar roteiro</button><p class="ajuda">Começa a esteira: ${tx}. Dá para desfazer por 5 s.</p>`}
+  else if(r.etapa==='roteiro'){const c=ehSlides(r),av=avisoHash(r),pr=c?'imagens':'audio',tx=ehLinkedin(r)?'o card vai para 2 - Criação de imagens; as etapas do LinkedIn são manuais (arraste o card)':c?'imagens, slides e pacote de postagem, até 5 - Finalizado':'áudio, vídeo, edição, capa, página no site e automação, até a sua Aprovação';if(av)h+=`<p class="aviso-hash">Aviso: legenda com ${esc(av)}. Não bloqueia a aprovação.</p>`;h+=`<button class="bt pri" onclick="mover('${id}','${pr}')" title="Começa a esteira: ${tx}">Aprovar roteiro</button><p class="ajuda">Começa a esteira: ${tx}. Dá para desfazer por 5 s.</p>`}
   else if(r.etapa==='conteudo')h+=`<p class="ajuda">O worker de conteúdo pede a página ao site e grava site.json. Quando o link do site.json responder, o card vai sozinho para Automação.</p><button class="bt sec" onclick="publicar('${id}')" title="Só registra a data no painel, com confirmação. Nada é postado.">Marcar como publicado</button>`;
   else if(r.etapa==='finalizado')h+=`<button class="bt sec" onclick="publicar('${id}')" title="Só registra a data no painel, com confirmação. Nada é postado.">Marcar como publicado</button><p class="ajuda">Só registra a data no painel, com confirmação. Nada é postado. Para agendar, arraste o card para Agendamento.</p>`;
-  else if(r.etapa==='aprovacao'){const s=r.aprovacao_resumo||{},f=s.faltam||[];h+=`<p class="ajuda">Confira o vídeo final e a capa (e legenda e roteiro). Aprovar equivale a arrastar o card para Conteúdo Site: depois vêm a página do site e a automação de DM, e só então o Reel de Teste (só no Instagram). TikTok, Instagram (feed) e Shorts só depois, se o gancho vencer e você promover.</p>`+(f.length?`<p class="ajuda" style="color:var(--danger)">Ainda não dá para aprovar. Falta: ${esc(f.join('; '))}.</p>`:'')+`<a class="bt pri" href="/previa/${encodeURIComponent(r.id)}" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none">Abrir a tela do card</a>`}
+  else if(r.etapa==='aprovacao'){const s=r.aprovacao_resumo||{},f=s.faltam||[];h+=`<p class="ajuda">Confira o vídeo final e a capa (e legenda e roteiro). Página e DM já vêm prontas. Aprovar (ou arrastar para Reel de Teste) reserva o próximo horário livre e manda para o Reel de Teste (só no Instagram). TikTok, Instagram (feed) e Shorts só depois, se o gancho vencer e você promover.</p>`+(f.length?`<p class="ajuda" style="color:var(--danger)">Ainda não dá para aprovar. Falta: ${esc(f.join('; '))}.</p>`:'')+`<a class="bt pri" href="/previa/${encodeURIComponent(r.id)}" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none">Abrir a tela do card</a>`}
   else if(r.etapa==='teste_ig'){const t=r.teste_ig||{},jt=r.job_teste_ig,v=t.veredicto||'aguardando';h+=`<p class="ajuda"><b>Teste do gancho no Instagram.</b> ${jt&&['pendente','fazendo'].includes(jt.status)?'O pedido do teste já foi gravado (job-teste-ig.json); a sessão do mLabs posta só no Instagram.':'Depois de 2 a 4 h, leia skip rate, tempo médio assistido e save.'} ${t.linha_corte!=null?'Regra: acima de '+t.linha_corte+' views vai para o feed; skip, tempo e save são só diagnóstico.':'Regra: skip abaixo de 60% vence; 60 a 70% está vivo (decide o save); acima de 75% morre.'}</p><p class="ajuda">Veredicto: <b>${esc(vTxt(t))}</b>${t.watch!=null&&t.watch!==''?' · tempo médio '+esc(t.watch):''}${t.post_id?' · post '+esc(t.post_id):''}</p>${v==='morto'?'<p class="ajuda" style="color:var(--danger)">Gancho morto: não é promovido.</p>':r.variacoes_resumo?`<p class="ajuda"><b>${esc(r.variacoes_resumo.texto)}</b>. A promoção é por gancho: abra a tela do card, aba Variações de gancho, escolha a letra e clique em Promover esta.</p><a class="bt pri" href="/previa/${encodeURIComponent(r.id)}#variacoes" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none">Abrir variações de gancho</a>`:`<button class="bt pri" onclick="promover('${id}')" title="Só registra a promoção. Nada é postado pelo painel.">Promover: TikTok, Instagram e Shorts</button> <button class="bt sec" onclick="mover('${id}','reprovado')">Reprovar</button><p class="ajuda">Promover registra a sua decisão, move o card para Promovidos e deixa o pedido para a sessão do mLabs postar nos 3 canais. O painel não posta.</p>`}`}
   else if(r.etapa==='reprovado'){h+=`<p class="ajuda">Reprovado no teste do gancho. Não segue para TikTok, Instagram nem Shorts. Se foi engano, volte o card para Reel de Teste.</p><button class="bt sec" onclick="mover('${id}','teste_ig')">Voltar para Reel de Teste</button>`}
   else if(r.etapa==='promovido'){const pr=r.promocao||{};h+=`<p class="ajuda">Promovido${pr.em?' em '+esc(pr.em):''}${pr.forcado?' (mesmo sem veredicto de vencedor)':''}. Canais: TikTok, Instagram (feed) e YouTube Shorts. O pedido está em job-agendamento.json para a sessão do mLabs; quando a rotina gravar publicado.json, o card vai sozinho para Publicados. Nada foi postado pelo painel.</p><button class="bt sec" onclick="publicar('${id}')" title="Só registra a data no painel, com confirmação. Nada é postado.">Marcar como publicado</button>`}
   else if(r.etapa==='agendado'){const a=r.agendamento,ja=r.job_agendamento;h+=(ja&&ja.status==='erro'?`<p class="ajuda" style="color:var(--danger)">Erro no agendamento: ${esc(ja.mensagem||'sem mensagem')}</p>`:!a&&ja&&['pendente','agendando'].includes(ja.status)?`<p class="ajuda">Agendando… a sessão do mLabs já recebeu o pedido (job-agendamento.json).</p>`:'')+`<p class="ajuda">${a&&!a.erro?`Agendado para ${esc(agendaTxt(r))}${a.id?' (id '+esc(a.id)+')':''}.`:a&&a.erro?`Agendamento com erro: ${esc(a.erro)}.`:'Sem agendamento.json na pasta: ainda sem data.'}${ehSlides(r)?'':' Quando a rotina diária gravar publicado.json, o card vai sozinho para Publicado.'}</p><button class="bt sec" onclick="publicar('${id}')" title="Só registra a data no painel, com confirmação. Nada é postado.">Marcar como publicado</button><p class="ajuda">Só registra a data no painel, com confirmação. Nada é postado.</p>`}
   else if(r.etapa==='publicado')h+=`<button class="bt sec" onclick="mover('${id}','${esc((r.antes_de_publicar==='agendado'&&!ehSlides(r)?'promovido':r.antes_de_publicar)||(ehSlides(r)?'finalizado':'promovido'))}')">Desmarcar publicado</button>`;
-  else if(r.etapa==='automacao')h+=`<p class="ajuda">O worker cria no mLabs o fluxo por palavra-chave (todos os posts), em rascunho. Ativar só com o seu "sim". ${ehSlides(r)?'Depois, arraste o card para Agendamento.':'Com o fluxo ativo ou em rascunho e o card completo, ele vai sozinho para Aprovação.'}</p>${(r.aprovacao_falta||[]).length?`<p class="ajuda" style="color:var(--danger)">Falta para a Aprovação: ${esc(r.aprovacao_falta.join('; '))}.</p>`:''}<button class="bt sec" onclick="publicar('${id}')" title="Só registra a data no painel, com confirmação. Nada é postado.">Marcar como publicado</button>`;
-  else if(['audio','video','edicao','imagens','finalizacao'].includes(r.etapa))h+=`<p class="ajuda">${ehLinkedin(r)?'LinkedIn: etapas manuais. Quando terminar esta etapa, arraste o card para a próxima.':ehSlides(r)?'A esteira segue sozinha até 5 - Finalizado.':'A esteira segue sozinha: Edição → Produção de conteúdo → Automação → Aprovação (você) → Agendamento.'}</p>`;
+  else if(r.etapa==='automacao')h+=`<p class="ajuda">O worker cria no mLabs o fluxo por palavra-chave (todos os posts), em rascunho. Ativar só com o seu "sim". ${ehSlides(r)?'Depois, arraste o card para Agendamento.':'Com o fluxo ativo e o card completo, ele vai sozinho para Aprovação.'}</p>${(r.aprovacao_falta||[]).length?`<p class="ajuda" style="color:var(--danger)">Falta para a Aprovação: ${esc(r.aprovacao_falta.join('; '))}.</p>`:''}<button class="bt sec" onclick="publicar('${id}')" title="Só registra a data no painel, com confirmação. Nada é postado.">Marcar como publicado</button>`;
+  else if(['audio','video','edicao','imagens','finalizacao'].includes(r.etapa))h+=`<p class="ajuda">${ehLinkedin(r)?'LinkedIn: etapas manuais. Quando terminar esta etapa, arraste o card para a próxima.':ehSlides(r)?'A esteira segue sozinha até 5 - Finalizado.':'A esteira segue sozinha: Edição → Capa → Conteúdo Site → Automação → Aprovação (você).'}</p>`;
   if(notas)h+=`<p class="ap">${esc(notas)}</p>`;return h}
 /* Redesenha só o que mudou (não interrompe o áudio tocando nem tira o foco à toa). */
 function lateral(r,forcar){if(!r)return;const dlg=document.getElementById('dlg');origem(r,forcar);
@@ -1506,12 +1517,12 @@ async function abrirPainelLateral(id){const r=D.reels.find(x=>x.id===id);if(!r)r
   mostrarDobras(r,fonte==='roteiro'||fonte==='pauta'?texto:'',fonte,url);lateral(r)}
 async function post(url){const res=await fetch(url,{method:'POST'});let j={};try{j=await res.json()}catch(_){}if(!res.ok||j.ok===false)throw new Error(j.erro||'Não consegui salvar. O servidor está rodando?');return j}
 async function publicar(id){const r=D.reels.find(x=>x.id===id);if(!SERV)return toast('Marcar como publicado só com o servidor.py rodando.');
-  if(!r||!['finalizado','conteudo','automacao','aprovacao','teste_ig','promovido','agendado'].includes(r.etapa))return toast('Só dá para marcar como publicado um post pronto (Aprovação ou Finalizado) até Promovidos ou Agendamento.');
+  if(!r||!['finalizado','conteudo','automacao','aprovacao','teste_ig','promovido','agendado'].includes(r.etapa))return toast('Só dá para marcar como publicado um post pronto (Conteúdo Site ou Finalizado) até Promovidos ou Agendamento.');
   if(!conf2('pub:'+id,`Marcar ${r.palavra} (${fmt(r).dd}/${fmt(r).m}) como publicado?\n\nIsso só registra a data no painel. Nada é postado no Instagram: a publicação pela Meta depende do PASS da VERA e da sua confirmação.`))return;
   try{await post('/publicar?id='+encodeURIComponent(id));const volta=r.etapa,cp=colsDe(r).find(c=>c.id==='publicado');toast(`${r.palavra} → ${cp?cp.nome:'Publicado'}`,()=>mover(id,volta,true))}catch(e){toast(e.message)}carregar()}
 /* Mover: botões, arrastar e "Desfazer" passam todos por aqui. */
 async function mover(id,etapa,desfazendo){const r=D.reels.find(x=>x.id===id);if(!r||r.etapa===etapa)return;const de=r.etapa;let resp={};const filaAntes=de==='aprovacao'?D.reels.filter(x=>x.etapa==='aprovacao'&&(x.esteira||'reels')==='reels').sort((a,b)=>{const k=z=>(z.codigo_data||z.data||'9999')+'|'+(z.codigo_letra||'~')+'|'+z.id;return k(a)<k(b)?-1:1}):[];
-  if(etapa==='publicado'){if(['finalizado','conteudo','automacao','aprovacao','teste_ig','promovido','agendado'].includes(de))return publicar(id);return toast('Só dá para marcar como publicado um post pronto (Aprovação ou Finalizado) até Promovidos ou Agendamento.')}
+  if(etapa==='publicado'){if(['finalizado','conteudo','automacao','aprovacao','teste_ig','promovido','agendado'].includes(de))return publicar(id);return toast('Só dá para marcar como publicado um post pronto (Conteúdo Site ou Finalizado) até Promovidos ou Agendamento.')}
   if(de==='roteiro'&&etapa!=='roteiro'&&etapa!=='arquivado'&&semLegenda(r))return toast(MSG_SEM_LEGENDA);
   if(de==='roteiro'&&etapa!=='roteiro'&&etapa!=='arquivado'){if(emEsperaDe(r).includes(etapa))return toast('Aprove o roteiro: o card desce sozinho pela esteira.');etapa=ehSlides(r)?'imagens':'audio'}           // aprovar sempre começa pelo áudio
   if(SERV){let j={};try{const res=await fetch('/mover?id='+encodeURIComponent(id)+'&etapa='+encodeURIComponent(etapa),{method:'POST'});try{j=await res.json()}catch(_){}
@@ -1522,7 +1533,7 @@ async function mover(id,etapa,desfazendo){const r=D.reels.find(x=>x.id===id);if(
   r.etapa=etapa;const AUTO={audio:1,video:1,edicao:1,capa:1,imagens:1,finalizacao:1,conteudo:1,automacao:1};if(SERV&&AUTO[etapa])r.job={etapa,status:'aguardando'};if(de==='publicado')delete r.publicado_em;
   desenhar();carregar();
   if(!desfazendo){const nome=colsDe(r).find(c=>c.id===etapa).nome;
-    if(de==='aprovacao'&&etapa==='conteudo'&&SERV){      // aprovado arrastando: oferece abrir o próximo da fila (um clique, sem surpresa)
+    if(de==='aprovacao'&&etapa==='teste_ig'&&SERV){      // aprovado arrastando: oferece abrir o próximo da fila (um clique, sem surpresa)
       const ids=filaAntes.map(x=>x.id),i=ids.indexOf(id),px=resp.proximo||('proximo' in resp?null:filaAntes[(i+1)%Math.max(ids.length,1)]&&ids.length>1?filaAntes[(i+1)%ids.length]:null);return toast(`${r.palavra} aprovado para o teste no Instagram.${px?'':' Fila de aprovação vazia.'}`,()=>mover(id,de,true),px?{rotulo:`Abrir o próximo para aprovar (${px.codigo})`,fn:()=>{location.href='/previa/'+encodeURIComponent(px.id)+'#resumo'},ms:20000}:null)}
     toast(`${r.palavra} → ${nome}${de==='roteiro'&&etapa!=='roteiro'?' · roteiro aprovado':''}${SERV&&AUTO[etapa]?(etapa==='audio'?' · o áudio entra na fila em 5 s':' · entra na fila em 5 s'):''}${emEsperaDe(r).includes(etapa)?' · etapa em espera':''}`,()=>mover(id,de,true))}}
 async function promover(id,forcar){if(!SERV)return toast('Só com o servidor.py rodando.');const r=D.reels.find(x=>x.id===id);if(!r)return;

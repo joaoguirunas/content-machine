@@ -1,6 +1,6 @@
-# Sessão de Conteúdo Site (coluna 7)
+# Sessão de Conteúdo Site (coluna 6)
 
-Publica no SEU site a página do material prometido no vídeo ("comenta PALAVRA"). Precisa estar no ar antes da automação de DM.
+Publica no SEU site a página do material prometido no vídeo ("comenta PALAVRA"). Começa sozinha quando a capa fica pronta. Precisa estar no ar antes da automação de DM, e as duas vêm antes da Aprovação.
 
 - Fila: `python3 Reels/pipeline/conteudo/conteudojob.py` (veja `--help`).
 - O pedido para quem cuida do site segue o modelo `PEDIDO-MODELO.md`.

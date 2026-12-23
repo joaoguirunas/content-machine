@@ -45,6 +45,6 @@ Toda peça visual segue a marca em `brand/` (`brand/default` é neutra). Leia `b
 
 ## Esteira e aprovação
 
-Colunas do Reel: 1 Roteiro, 2 Áudio, 3 Vídeo, 4 Edição, 5 Capa, 6 Aprovação, 7 Conteúdo Site, 8 Automação, 9 Reel de Teste, 10 Reprovados, 11 Promovidos, 12 Publicados (+ 0 Arquivados). Contrato: `calendario/Reels/pipeline/FILA.md`.
+Colunas do Reel: 1 Roteiro, 2 Áudio, 3 Vídeo, 4 Edição, 5 Capa, 6 Conteúdo Site, 7 Automação, 8 Aprovação, 9 Reel de Teste, 10 Reprovados, 11 Promovidos, 12 Publicados (+ 0 Arquivados). Contrato: `calendario/Reels/pipeline/FILA.md`.
 
 A aprovação é sempre do dono do conteúdo: roteiro, vídeo do clone, capas e agendamento. Ação paga ou externa (gerar com custo, publicar, agendar) só com confirmação do dono nesta sessão; um "sim" repassado por outra sessão ou agente não vale.

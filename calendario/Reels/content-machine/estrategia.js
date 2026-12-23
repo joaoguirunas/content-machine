@@ -181,7 +181,7 @@ window.ESTRATEGIA = {
     h += '<section class="ab-sec" id="es-arq"><h2>Arquivo e referências <span class="ab-tag">recolhido</span></h2><p class="ab-sub">Material antigo, mantido sem alteração.</p>' +
       '<details class="ab-det" style="margin-bottom:16px"><summary>Pauta de calendário: Semana, Mês e Ideias</summary><div class="ab-det-c"><p class="ab-sub">A pauta por data saiu da vista principal. O calendário dos posts também está em Produção, no modo Calendário.</p><div class="ab-meta">' +
       VISTAS.map(function (x) { return '<a class="ab-btn" href="#plano/' + x[0] + '">' + esc(x[1]) + "</a>"; }).join("") + "</div></div></details>" +
-      (ref ? '<details class="ab-det"><summary>Perfis de referência e posts de melhor desempenho (coleta de 11/12/2026)</summary><div class="ab-det-c"><article class="e-corpo">' + ref + "</article></div></details>" : "") + "</section>";
+      (ref ? '<details class="ab-det"><summary>Perfis de referência e posts de melhor desempenho</summary><div class="ab-det-c"><article class="e-corpo">' + ref + "</article></div></details>" : "") + "</section>";
     return h;
   }
 
@@ -198,7 +198,7 @@ window.ESTRATEGIA = {
     if (est) {
       var s = EST ? secoesEst() : [];
       idx = EST ? K.indice(s, "#estrategia", "Seções da estratégia") : null;
-      meta = '<span class="ab-vivo"><i></i>' + esc(EST ? "Texto atualizado em " + EST.atualizado + "; números do mLabs de 20/12/2026" : "Sem texto de estratégia") + "</span>";
+      meta = '<span class="ab-vivo"><i></i>' + esc(EST ? "Texto atualizado em " + EST.atualizado + "" : "Sem texto de estratégia") + "</span>";
       tit = "Estratégia"; lead = EST ? K.subst(EST.lead) : ""; kick = c.handle + " · Estratégia";
     } else {
       meta = K.seg(VISTAS.map(function (x) { return [x[0], x[1], "#plano/" + x[0]]; }), v, "Visão da pauta") + '<a class="ab-btn" href="#estrategia">Voltar à Estratégia</a><span data-meta></span>';

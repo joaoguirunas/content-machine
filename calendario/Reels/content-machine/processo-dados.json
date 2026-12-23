@@ -19,11 +19,11 @@
      ]
     },
     {
-     "titulo": "Aprovação e preparação",
+     "titulo": "Preparação e aprovação",
      "etapas": [
-      "aprovacao",
       "conteudo",
-      "automacao"
+      "automacao",
+      "aprovacao"
      ]
     },
     {
@@ -66,16 +66,16 @@
      ]
     },
     {
-     "rotulo": "Aguardando você",
-     "etapas": [
-      "aprovacao"
-     ]
-    },
-    {
      "rotulo": "Em preparação",
      "etapas": [
       "conteudo",
       "automacao"
+     ]
+    },
+    {
+     "rotulo": "Aguardando você",
+     "etapas": [
+      "aprovacao"
      ]
     },
     {
@@ -214,34 +214,11 @@
      }
     },
     {
-     "col": "aprovacao",
-     "nome": "Aprovação",
-     "aprova_tipo": "autor",
-     "objetivo": "Único portão humano antes de site e automação: conferir vídeo final, capa e legenda.",
-     "entra": "Card com áudio, o vídeo final, capa, legenda e roteiro aprovado.",
-     "sai": "aprovacao-final.json.",
-     "quem": "{nome}, pelo painel.",
-     "ferramenta": "Painel (checklist de aprovação).",
-     "criterio": "Checklist completo: o vídeo final, capa escolhida, legenda ok e rótulo de IA marcado.",
-     "aprova": "Só {nome}: arrasta para Conteúdo Site, ou devolve com nota.",
-     "custo": "Sem custo. Risco: aprovar sem o checklist completo.",
-     "tempo": "5 a 10 min.",
-     "devolve": "Devolver com nota leva o card de volta a Áudio, Vídeo, Edição ou Capa.",
-     "ilu": {
-      "i": "image",
-      "il": "Vídeo final + capa",
-      "core": "gate",
-      "o": "shield",
-      "ol": "aprovado",
-      "centro": "Você"
-     }
-    },
-    {
      "col": "conteudo",
      "nome": "Conteúdo Site",
      "aprova_tipo": "auto",
      "objetivo": "Publicar a página do passo a passo que a palavra de DM entrega.",
-     "entra": "Reel aprovado e o roteiro.",
+     "entra": "Capa pronta, vídeo final e o roteiro.",
      "sai": "Página no ar e site.json com a URL.",
      "quem": "Agente de conteúdo.",
      "ferramenta": "Site do projeto e checagem HTTP.",
@@ -252,7 +229,7 @@
      "devolve": "O job é reaberto; o card fica em Conteúdo Site até a URL responder.",
      "ilu": {
       "i": "shield",
-      "il": "Reel aprovado",
+      "il": "Vídeo + capa",
       "core": "globe",
       "o": "globe",
       "ol": "página no ar",
@@ -269,7 +246,7 @@
      "quem": "Agente de automação.",
      "ferramenta": "mLabs (fluxos de DM por palavra-chave), via MCP.",
      "criterio": "Palavra do fluxo igual à da legenda, fluxo ativo, testado com conta de teste e com primeiro comentário automático.",
-     "aprova": "Sem aprovação própria: avança quando o fluxo está ativo e o card tem a aprovação do autor.",
+     "aprova": "Sem aprovação própria: com o fluxo ativo, o card segue para a Aprovação.",
      "custo": "Sem custo direto. Risco: palavra diferente da legenda ou fluxo inativo.",
      "tempo": "10 a 30 min.",
      "devolve": "O job é refeito; nada sai antes de o fluxo estar ativo.",
@@ -283,11 +260,34 @@
      }
     },
     {
+     "col": "aprovacao",
+     "nome": "Aprovação",
+     "aprova_tipo": "autor",
+     "objetivo": "Único portão humano, com tudo pronto: o autor só aprova para postar.",
+     "entra": "Card com vídeo final, capa, legenda, página no ar e DM ligada.",
+     "sai": "aprovacao-final.json com o horário reservado e job-teste-ig.json.",
+     "quem": "{nome}, pelo painel.",
+     "ferramenta": "Painel (checklist de aprovação).",
+     "criterio": "Checklist completo: vídeo final, capa, legenda, página no ar, DM ligada e rótulo de IA marcado.",
+     "aprova": "Só {nome}: Aprovar (ou arrastar para Reel de Teste), ou devolver com nota.",
+     "custo": "Sem custo. Risco: aprovar sem o checklist completo.",
+     "tempo": "5 a 10 min.",
+     "devolve": "Devolver com nota leva o card de volta à etapa escolhida, de Roteiro a Automação.",
+     "ilu": {
+      "i": "image",
+      "il": "Tudo pronto",
+      "core": "gate",
+      "o": "shield",
+      "ol": "aprovado",
+      "centro": "Você"
+     }
+    },
+    {
      "col": "teste_ig",
      "nome": "Reel de Teste",
      "aprova_tipo": "autor",
      "objetivo": "Validar o gancho só no Instagram antes de gastar os outros canais.",
-     "entra": "Automação ativa e aprovação do autor.",
+     "entra": "Aprovação do autor, com vídeo, capa, legenda, página e automação prontos.",
      "sai": "O vídeo postado como reel de teste no Instagram e, 2 a 4 h depois, teste-ig.json com views, skip, tempo assistido, save e veredicto.",
      "quem": "Agente de agendamento (posta o teste) e leitura de métricas.",
      "ferramenta": "mLabs (reel de teste nativo) e métricas do Instagram.",

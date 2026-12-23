@@ -7,11 +7,12 @@ O repositório traz só o **método e as ferramentas**. Estratégias, pautas, m�
 ## O que você ganha
 
 - **Painel kanban** (Python, sem dependências externas): colunas de produção, calendário, processo por etapa e dashboard.
-- **Esteira de Reels em 12 colunas**: Roteiro, Áudio, Vídeo, Edição, Capa, Aprovação, Conteúdo Site, Automação, Reel de Teste, Reprovados, Promovidos e Publicados. Carrosséis e LinkedIn têm esteiras próprias.
+- **Esteira de Reels em 12 colunas**: Roteiro, Áudio, Vídeo, Edição, Capa, Conteúdo Site, Automação, Aprovação, Reel de Teste, Reprovados, Promovidos e Publicados. Carrosséis e LinkedIn têm esteiras próprias.
 - **Contrato por etapa** (`calendario/Reels/pipeline/`): o painel grava um job; uma sessão do Claude (o "worker") executa a etapa pelos conectores MCP da sua conta e devolve o arquivo.
 - **Agentes, skills e hooks do Claude Code** (`.claude/`): squads de Instagram, LinkedIn, TikTok e YouTube, mais o `team-os` para orquestrar sessões em paralelo.
 - **Motor de edição por código** (`docs/motion-reels/engine/`), motor de carrossel e de capa.
 - **Workers** para abrir uma sessão por etapa (`calendario/Reels/pipeline/SESSOES.md`).
+- **Uma aprovação só, com tudo pronto**: vídeo, capa, legenda, página e DM chegam juntos na tela do card. Ao aprovar, o painel reserva o próximo horário livre da sua grade (`teste_gancho.horas`). O painel não posta: quem posta é a sessão ligada ao agendador, com o seu OK.
 - **Regra de teste de gancho** configurável (`docs/REGRA-TESTE.md`).
 - **Smart-memory** (`docs/smart-memory/`): base de conhecimento em Markdown que as sessões leem e alimentam.
 
@@ -62,7 +63,7 @@ Ao rodar `/team-os` no Claude Code, o painel sobe e abre sozinho.
 
 ## Como esta base é atualizada
 
-O mantenedor trabalha em uma instância privada e publica aqui só o que passa por uma lista de permissão e por uma varredura automática de vazamento (identificadores, caminhos, e-mails, chaves e mídia). Por isso o histórico começa limpo e o conteúdo real nunca aparece.
+O mantenedor trabalha em uma instância privada e publica aqui só o que passa por uma lista de permissão e por uma varredura automática de vazamento (identificadores, caminhos, e-mails, chaves e mídia). A ideia é que o conteúdo real nunca apareça aqui; se encontrar algo que não deveria estar público, abra uma issue sem repetir o dado.
 
 ## Contribuir
 

@@ -43,6 +43,7 @@ media/
 workspace/
 # Dados gerados pelo painel
 calendario/Reels/content-machine/dados/
+calendario/Reels/pipeline/eventos.jsonl
 # macOS / sincronizadores
 .DS_Store
 Icon?

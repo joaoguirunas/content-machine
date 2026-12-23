@@ -166,7 +166,7 @@ def cmd_baixar(a):
         print(f"RECUSADO: {j['saida']} já existe; não sobrescrevo", file=sys.stderr)
         return 3
     tmp = Path(str(s) + ".part")
-    req = urllib.request.Request(a.url, headers={"User-Agent": "modelo-base-audiojob/1"})
+    req = urllib.request.Request(a.url, headers={"User-Agent": "content-machine-audiojob/1"})
     with urllib.request.urlopen(req, timeout=120) as r, open(tmp, "wb") as f:
         while True:
             b = r.read(65536)

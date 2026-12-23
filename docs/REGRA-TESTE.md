@@ -1,6 +1,6 @@
 # Regra do teste de gancho (configurável)
 
-Em `config.json`, chave `teste_gancho`. O painel não impõe a cadência: quem cumpre é a sessão que agenda, lendo este arquivo.
+Em `config.json`, chave `teste_gancho`. Ao aprovar, o painel reserva o próximo horário livre da grade (`horas`). O teto por dia e o espaçamento são cumpridos pela sessão que agenda, lendo este arquivo.
 
 **Teste:**
 - Vídeos **diferentes**, de 1 a 3 reels de teste por dia.
@@ -14,6 +14,8 @@ Em `config.json`, chave `teste_gancho`. O painel não impõe a cadência: quem c
 | `videos_diferentes` | `true` | cada teste é um vídeo diferente |
 | `testes_por_dia_max` | `3` | teto de testes no dia (mínimo 1) |
 | `um_teste_por_vez` | `true` | espaçados, um de cada vez |
+| `horas` | `[9, 13, 18]` | horas cheias que o painel pode reservar; use até `testes_por_dia_max` horários |
+| `fuso_horas` | `-3` | diferença para UTC (não acompanha horário de verão) |
 | `linha_corte_views` | `1000` | linha de corte, editável; abaixo de 500 views não é recomendado |
 
 Leitura, 2 a 4 h depois: anote views, skip, tempo assistido e save. Skip, tempo e save são diagnóstico do gancho.

@@ -42,6 +42,12 @@
     "videos_diferentes": true,
     "testes_por_dia_max": 3,
     "um_teste_por_vez": true,
+    "horas": [
+      9,
+      13,
+      18
+    ],
+    "fuso_horas": -3,
     "linha_corte_views": 1000,
     "comentario_linha_corte": "editável; abaixo de 500 views não é recomendado"
   }

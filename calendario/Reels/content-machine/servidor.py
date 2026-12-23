@@ -22,11 +22,12 @@ Esteira por fila de arquivos (sem chave de API aqui: quem gera é um worker do C
   - A pasta nunca é movida com job "fazendo" dentro, a não ser quando o usuário volta o card (aí o job é cancelado).
   - A PASTA VENCE: se alguém mover a pasta de um Reel à mão para outra coluna, producao.js acompanha (com as regras
     de um movimento pelo painel) e isso vai para servidor.log. Pasta duplicada ou sumida: o card não se move.
-  - Reels (20/12/2026, 12 colunas): 1 Roteiro · 2 Áudio · 3 Vídeo · 4 Edição · 5 Capa · 6 Aprovação · 7 Conteúdo Site ·
-    8 Automação · 9 Reel de Teste · 10 Reprovados · 11 Promovidos · 12 Publicados (+ 0 - Arquivados, auxiliar). SEM Agendamento.
-      capa pronta (capa.png)                        -> 6 Aprovação (só o autor aprova: arrastar para Conteúdo Site)
-      site.json com "url" que responde (HTTP < 400) -> 8 Automação (grava job-automacao.json)
-      automação ativa + aprovado                    -> 9 Reel de Teste (grava job-teste-ig.json; só Instagram, mLabs trialReels)
+  - Reels (12 colunas): 1 Roteiro · 2 Áudio · 3 Vídeo · 4 Edição · 5 Capa · 6 Conteúdo Site ·
+    7 Automação · 8 Aprovação · 9 Reel de Teste · 10 Reprovados · 11 Promovidos · 12 Publicados (+ 0 - Arquivados, auxiliar). SEM Agendamento.
+      capa pronta (capa.png)                        -> 6 Conteúdo Site (grava job-conteudo.json)
+      site.json com "url" que responde (HTTP < 400) -> 7 Automação (grava job-automacao.json)
+      automação ativa                               -> 8 Aprovação (só o autor aprova: Aprovar ou arrastar para Reel de Teste)
+      autor aprova (vídeo, capa, legenda, página, DM) -> 9 Reel de Teste (aprovacao-final.json + job-teste-ig.json; só Instagram, mLabs trialReels)
       teste-ig.json veredicto morto (skip > 75)     -> 10 Reprovados (o autor também pode arrastar para lá)
       autor clica Promover (vencedor)                -> 11 Promovidos (grava promocao.json + job-agendamento.json: IG feed, TikTok, Shorts)
       publicado.json na pasta (rotina diária)       -> 12 Publicados
@@ -42,7 +43,7 @@ Contrato completo: Reels/pipeline/FILA.md
 
 Dashboard: GET /dashboard-dados (JSON lido de dados/coleta.txt) · POST /dashboard/atualizar (dispara coletar_composio.py, só com COMPOSIO_API_KEY).
 
-Uso: python3 Reels/content-machine/servidor.py  ->  http://127.0.0.1:8766
+Uso: python3 Reels/content-machine/servidor.py  ->  http://127.0.0.1:8767 (painel.porta)
 """
 # Windows: UTF-8 no terminal e ferramentas fora do PATH (no Mac e no Linux não faz nada)
 import os as _os, sys as _sys
@@ -96,7 +97,7 @@ ESTATICOS = {"index.html": "text/html; charset=utf-8", "previa.html": "text/html
 # automação, agendamento nem avanço. O servidor nunca tira um card de lá; só arrastar à mão. Entrar nela cancela jobs (é "voltar").
 ARQUIVADO = "arquivado"
 AUTO = ("audio", "video", "edicao", "capa", "finalizacao", "conteudo", "automacao")   # etapas de job; "finalizacao" só no carrossel, "conteudo" só no Reel
-PROXIMA = {"audio": "video", "video": "edicao", "edicao": "capa", "capa": "aprovacao"}   # Reels: aprovacao -> conteudo (só o autor), conteudo -> automacao -> teste_ig -> (reprovado | promovido) -> publicado andam por avancar_reel(), /mover e /promover
+PROXIMA = {"audio": "video", "video": "edicao", "edicao": "capa", "capa": "conteudo"}   # Reels: conteudo -> automacao -> aprovacao; aprovacao -> teste_ig (só o autor); teste_ig -> (reprovado | promovido) -> publicado andam por avancar_reel(), /mover e /promover
 PROXIMA_CARROSSEL = {"imagens": "edicao", "edicao": "finalizacao", "finalizacao": "finalizado"}   # 1 Roteiro -> 2 Criação de imagens -> 3 Produção -> 4 Finalização -> 5 Finalizado -> 6 Automação -> 7 Agendamento -> 8 Publicado
 FORMATO = {}                                                         # id do post -> "Reel" | "Carrossel" | "LinkedIn" (de conteudo.js)
 
@@ -113,15 +114,15 @@ def raiz_est(rid): return ESTEIRAS[est(rid)]
 def jstage(rid, etapa): return "video" if (etapa == "imagens" and eh_carrossel(rid)) else etapa   # o job de imagens do carrossel é job-video.json
 PROXIMA_LINKEDIN = {"roteiro": "imagens", "imagens": "finalizacao", "finalizacao": "agendado", "agendado": "publicado"}
 def proxima(rid, e): return (PROXIMA_LINKEDIN if eh_linkedin(rid) else PROXIMA_CARROSSEL if eh_carrossel(rid) else PROXIMA).get(e)
-def portao(rid): return "finalizacao" if eh_linkedin(rid) else "finalizado" if eh_carrossel(rid) else "aprovacao"   # primeira etapa de post pronto (vídeo/slides feitos)
+def portao(rid): return "finalizacao" if eh_linkedin(rid) else "finalizado" if eh_carrossel(rid) else "conteudo"   # primeira etapa de post pronto (vídeo/slides feitos)
 EM_ESPERA = ()          # nenhuma etapa em espera desde 26/11 (conteúdo liberado; automação tem job, ativação só com "sim")
 CANAIS_AUTOMACAO = {e: list(CONF["canais"][e]) for e in ("reels", "carrosseis", "linkedin")}   # vem de config.json (canais)
 COLUNAS_PADRAO = [{"id": "roteiro", "nome": "1 - Roteiro"}, {"id": "audio", "nome": "2 - Áudio"},
                   {"id": "video", "nome": "3 - Vídeo"}, {"id": "edicao", "nome": "4 - Edição"},
-                  {"id": "capa", "nome": "5 - Capa"},                 # autor, 27/11/2026: capa depois da edição (como na Baeta)
-                  {"id": "aprovacao", "nome": "6 - Aprovação"},       # 20/12/2026 (12 colunas): o autor aprova o vídeo final + capa ANTES de site e automação; arrastar daqui para Conteúdo Site = aprovar
-                  {"id": "conteudo", "nome": "7 - Conteúdo Site"},    # (id antigo "conteudo", antes "Produção de conteúdo") página do passo a passo no site
-                  {"id": "automacao", "nome": "8 - Automação"},       # fluxo de DM da palavra do "comenta X": precisa estar publicado e testado ANTES do Reel de Teste
+                  {"id": "capa", "nome": "5 - Capa"},                 # capa depois da edição
+                  {"id": "conteudo", "nome": "6 - Conteúdo Site"},    # (id antigo "conteudo", antes "Produção de conteúdo") página do passo a passo no site
+                  {"id": "automacao", "nome": "7 - Automação"},       # fluxo de DM da palavra do "comenta X": precisa estar publicado e testado ANTES da Aprovação
+                  {"id": "aprovacao", "nome": "8 - Aprovação"},       # tudo pronto (vídeo, capa, legenda, página, DM); o autor só aprova para postar (Aprovar ou arrastar para Reel de Teste)
                   {"id": "teste_ig", "nome": "9 - Reel de Teste"},    # sai SÓ no Instagram como reel de teste (trialReels); métricas 2 a 4 h depois; ver Reels/pipeline/TESTE-INSTAGRAM.md
                   {"id": "reprovado", "nome": "10 - Reprovados"},     # gancho morto no teste (skip > 75) ou reprovado pelo autor
                   {"id": "promovido", "nome": "11 - Promovidos"},     # o autor promoveu o vencedor: sai no TikTok, Instagram (feed) e YouTube Shorts (job-agendamento.json para a sessão do mLabs)
@@ -702,6 +703,9 @@ def reconciliar(c, e):
             if onde != certa:
                 para = etapa_da_pasta(onde); voltou = ordem.index(para) < ordem.index(de); em_curso = tem_fazendo(onde)
                 r["etapa"] = para; ONDE[rid] = para
+                if (voltou and est(rid) == "reels" and "aprovacao" in ordem and ordem.index(de) >= ordem.index("aprovacao")
+                        and ordem.index(para) < ordem.index("teste_ig")):
+                    revogar_aprovacao(rid, r, onde, f"a pasta voltou à mão para {cols(rid)[para]}")
                 if para == "roteiro": r.pop("aprovado_em", None)
                 elif de == "roteiro" and para != ARQUIVADO: r["aprovado_em"] = agora()[:16]
                 if para == "finalizado": r["finalizado_em"] = agora()[:16]
@@ -983,6 +987,7 @@ def conferir_fila():
         for p in c["posts"]:
             rid = p["id"]; r = item(d, rid); ce = r["etapa"]; e = jstage(rid, ce)       # ce: etapa do card; e: etapa do job
             if p.get("bloqueio"): continue
+            if ce == "teste_ig" and not eh_carrossel(rid) and garantir_horario(rid, r): gravar(d)
             if eh_linkedin(rid): avancar_linkedin(d, rid, r); continue              # LinkedIn: sem job; avança por arquivo na pasta (+ aprovação do autor)
             if avancar_reel(d, rid, r, p): continue                                    # Reels: conteúdo -> automação -> agendamento -> publicado; carrossel: só agendado -> publicado
             if e not in AUTO: continue
@@ -1070,7 +1075,7 @@ def automacao_ativa(pasta):
 APROVACAO_FINAL = "aprovacao-final.json"        # gravado ao aprovar: {"aprovado_por": "autor (painel)", "em": ...}
 JOB_AGENDAMENTO = "job-agendamento.json"        # pedido de agendamento para a sessão do mLabs: contrato em Reels/pipeline/AGENDAMENTO-AUTOMATICO.md
 DEVOLUCAO = "devolucao.json"                    # gravado ao devolver: etapa, nota e histórico
-VIDEO_POSTAR = "final.mp4"   # desde 12/12/2026 (noite, ordem do autor) TODOS os canais (IG, TikTok, Shorts) usam final.mp4: quadro 0 = clone falando, SEM capa. capa.png só existe como arte de referência
+VIDEO_POSTAR = "final.mp4"   # TODOS os canais (IG, TikTok, Shorts) usam final.mp4: quadro 0 = clone falando, SEM capa. capa.png só existe como arte de referência
 CANAIS_PREVISTOS = (("instagram_reels", "IG Reels"), ("tiktok_business", "TikTok Business"), ("youtube_shorts", "YouTube Shorts"))
 
 def achar_arquivo(pasta, nome):
@@ -1130,7 +1135,7 @@ def url_agora(url):
     with URL_TRAVA: return bool((URL_OK.get(url) or (False, 0))[0])
 
 def checklist_aprovacao(rid, pasta, post, r, agora_url=False, fase="aprovacao"):
-    """fase "aprovacao" (etapa 6): só vídeo final, capa, legenda, roteiro e áudio. fase "teste" (entrada em Reel de Teste): também página do site no ar e automação ativa.
+    """fase "aprovacao" (botão Aprovar): vídeo final, capa, legenda, roteiro, áudio, página no ar e DM ligada. fase "teste" (job-teste-ig.json): aceita o fluxo pronto em rascunho/testado.
     Checklist visual da Aprovação: os itens de todo Reel (itens) + os arquivos exigidos (arquivos).
     Cada item: {id, nome, ok (True|False|None=conferindo), motivo, previsto?, aviso?}. Itens que só o mLabs confirma (canais, Teste, rótulo de IA)
     ficam "previstos" (verdes) até existir agendamento.json; com ele, são conferidos de verdade."""
@@ -1156,14 +1161,14 @@ def checklist_aprovacao(rid, pasta, post, r, agora_url=False, fase="aprovacao"):
     if canais: it("rotulo_ia", "Rótulo de IA no Instagram", ig.get("rotuloIA") is True, "rótulo de IA ligado (contentAiGenerated)" if ig.get("rotuloIA") is True else "rótulo de IA desligado no Instagram")
     else: it("rotulo_ia", "Rótulo de IA no Instagram", True, "previsto: ligado ao agendar (contentAiGenerated)", previsto=True)
     s = site_do_post(pasta) or {}; url = s.get("url") or ""
-    if fase != "teste": pass
-    elif not url: it("pagina", "Página do site no ar (HTTP 200)", False, "sem URL no site.json", dep=("site",))
+    if not url: it("pagina", "Página do site no ar (HTTP 200)", False, "a página ainda não está no ar (sem endereço no site.json)", dep=("site",))
     else:
         resp = url_agora(url) if agora_url else url_responde(url)
         cod = URL_COD.get(url)
         it("pagina", "Página do site no ar (HTTP 200)", resp, (f"no ar: {url}" if resp else f"não respondeu ({cod}): {url}") if resp is not None else "conferindo a página…", dep=("site",))
     est = automacao_estado(pasta)
-    if fase == "teste": it("automacao", "Automação ligada/pronta", bool(est), ("fluxo ativo (ligado)" if est == "ativo" else f"fluxo pronto em {est}: a sessão do mLabs liga ao agendar") if est else "sem fluxo de automação pronto (automacao.json)", aviso=est in ("rascunho", "testado"))
+    if fase != "teste": it("automacao", "DM ligada", est == "ativo", "DM ligada (fluxo ativo)" if est == "ativo" else (f"a DM ainda não está ligada (fluxo em {est})" if est else "falta a DM (sem fluxo de automação)"))
+    else: it("automacao", "Automação ligada/pronta", bool(est), ("fluxo ativo (ligado)" if est == "ativo" else f"fluxo pronto em {est}: a sessão do mLabs liga ao agendar") if est else "sem fluxo de automação pronto (automacao.json)", aviso=est in ("rascunho", "testado"))
     faltam = [f"{a['nome']}: {a['motivo']}" for a in arq if not a["ok"]]
     mortos = {a["id"] for a in arq if not a["ok"]}
     faltam += [f"{i['nome']}: {i['motivo']}" for i in itens if i["ok"] is not True and not (set(i["dep"]) & mortos)]
@@ -1318,13 +1323,183 @@ def gravar_variacao(pasta, vid, mudancas):
     j = ler_json_pasta(vp, VARIACAO) or {}; j.update(mudancas); escrever_json(os.path.join(vp, VARIACAO), j)
     return j
 
+# ---------------------------------------------------------------- horários do Reel de Teste: o painel escolhe, o autor só aprova
+GRADE_HORAS = tuple(CONF["teste_gancho"]["horas"])  # grade do dia (config.json teste_gancho.horas; única definição)
+FOLGA_MIN = 20                                      # antecedência mínima para o mLabs conseguir programar
+FUSO = datetime.timezone(datetime.timedelta(hours=CONF["teste_gancho"]["fuso_horas"]))   # config.json teste_gancho.fuso_horas (padrão -3, São Paulo)
+ETAPAS_APROVADO = ("conteudo", "automacao", "aprovacao", "teste_ig")     # etapas em que pode existir aprovação/horário reservado
+POS_APROVACAO = ("teste_ig", "reprovado", "promovido", "publicado")      # já passou pelo autor: a aprovação vale como está
+
+def _ts_local(q):
+    try: return datetime.datetime.fromisoformat(str(q or "").replace("Z", "+00:00")).timestamp()
+    except ValueError: return None
+
+def aprovacao_valida(pasta):
+    """aprovacao-final.json do autor, mais recente que o final.mp4 da pasta. Aprovação de vídeo antigo não vale: None."""
+    ap = ler_json_pasta(pasta, APROVACAO_FINAL)
+    if not ap or not str(ap.get("aprovado_por") or "").lower().startswith("autor"): return None
+    t = _ts_local(ap.get("aprovado_em") or ap.get("em"))
+    try: v = os.path.getmtime(os.path.join(pasta, VIDEO_POSTAR))
+    except OSError: return None
+    return ap if t is not None and t >= int(v) else None
+
+def ap_do_card(pasta, etapa):
+    return ler_json_pasta(pasta, APROVACAO_FINAL) if etapa in POS_APROVACAO else aprovacao_valida(pasta)
+
+def revogar_aprovacao(rid, r, pasta, motivo):
+    """Desfazer/devolver: a aprovação sai da pasta (vai para historico/) e o pedido de teste é cancelado. Só tira, nunca aprova."""
+    feito = False
+    try:
+        p = os.path.join(pasta, APROVACAO_FINAL)
+        if os.path.isfile(p):
+            h = os.path.join(pasta, "historico"); os.makedirs(h, exist_ok=True)
+            os.replace(p, os.path.join(h, f"aprovacao-final-{time.strftime('%Y%m%d-%H%M%S')}-desfeita.json")); feito = True
+        j = ler_json_pasta(pasta, JOB_TESTE_IG)
+        if j and j.get("status") != "cancelado":
+            aviso = " O mLabs já tinha começado: conferir se ficou algo programado lá." if j.get("status") in ("fazendo", "agendado", "pronto") else ""
+            j.update(status="cancelado", atualizado_em=agora(), cancelado_em=agora(), mensagem=motivo + aviso)
+            escrever_json(os.path.join(pasta, JOB_TESTE_IG), j); feito = True
+    except OSError as x: log(f"{rid}: não consegui desfazer a aprovação: {x}")
+    r.pop("programar_para", None)
+    if feito:
+        log(f"{rid}: aprovação desfeita ({motivo})")
+        gravar_evento("aprovacao_desfeita", rid, None, motivo, pasta)
+
+def devolvido_preso(r, etapa, pasta, saida):
+    """Card voltado pelo autor para esta etapa: arrastado à mão fica parado; devolvido com nota segue quando a saída for refeita."""
+    dv = r.get("devolvido") or {}
+    if dv.get("etapa") != etapa: return False
+    if not dv.get("nota"): return True
+    t = _ts_local(dv.get("em"))
+    try: m = os.path.getmtime(os.path.join(pasta, saida))
+    except OSError: return True
+    return t is None or m <= t
+EVENTOS = os.path.join(REELS, "pipeline", "eventos.jsonl")  # uma linha JSON por evento, para a sessão que orquestra
+
+def agora_local(): return datetime.datetime.now(FUSO)
+
+def ler_quando(q):
+    """ISO -> datetime no fuso do config (texto sem fuso é lido nesse fuso). None se não der."""
+    try: t = datetime.datetime.fromisoformat(str(q or "").strip().replace("Z", "+00:00"))
+    except ValueError: return None
+    return t.replace(tzinfo=FUSO) if t.tzinfo is None else t.astimezone(FUSO)
+
+def chave_slot(t): return t.strftime("%Y-%m-%d %H") if t else None
+
+def horarios_ocupados(exceto=""):
+    """{"AAAA-MM-DD HH": id} dos horários já usados por outros Reels: programar_para de card aprovado, job-teste-ig.json
+    (mesmo sem programar_para), agendamento.json ativo e card em Promovidos. Chamar com TRAVA e depois de ler_estado()."""
+    c = ler_conteudo(); e = ler_estado(); out = {}
+    for p in c["posts"]:
+        rid = p["id"]
+        if rid == exceto or est(rid) != "reels": continue
+        r = item(e, rid); pasta = pasta_reel(rid); usados = []
+        if r["etapa"] in ETAPAS_APROVADO + ("promovido",): usados += [(ap_do_card(pasta, r["etapa"]) or {}).get("programar_para"), r.get("programar_para")]
+        j = ler_json_pasta(pasta, JOB_TESTE_IG)
+        if j and j.get("status") != "cancelado": usados.append(j.get("data_hora"))
+        a = _agend_raw(pasta) or {}
+        if str(a.get("status") or "agendado") == "agendado": usados.append(a.get("quando"))
+        for q in usados:
+            k = chave_slot(ler_quando(q))
+            if k: out.setdefault(k, rid)
+    return out
+
+def horarios_livres(n=1, exceto="", agora_=None, ocupados=None):
+    """Os próximos n horários livres da grade: no futuro, com pelo menos FOLGA_MIN de folga e sem outro Reel."""
+    ag = agora_ or agora_local(); oc = horarios_ocupados(exceto) if ocupados is None else ocupados; out = []
+    for d in range(0, 120):
+        dia = ag.date() + datetime.timedelta(days=d)
+        for h in GRADE_HORAS:
+            t = datetime.datetime(dia.year, dia.month, dia.day, h, tzinfo=FUSO)
+            if t - ag >= datetime.timedelta(minutes=FOLGA_MIN) and chave_slot(t) not in oc:
+                out.append(t.isoformat(timespec="seconds"))
+                if len(out) >= n: return out
+    return out
+
+def validar_horario(q, exceto=""):
+    """(iso, "") quando o horário serve; ("", motivo) quando não."""
+    t = ler_quando(q); grade = ", ".join("%02dh" % h for h in GRADE_HORAS)
+    if not t or len(str(q)) < 16: return "", "Horário inválido."
+    if t.hour not in GRADE_HORAS or t.minute or t.second: return "", "Horário inválido: a grade é " + grade + "."
+    if t <= agora_local(): return "", "Esse horário já passou."
+    if t - agora_local() < datetime.timedelta(minutes=FOLGA_MIN): return "", "Faltam menos de %d min para esse horário." % FOLGA_MIN
+    dono = horarios_ocupados(exceto).get(chave_slot(t))
+    if dono: return "", "Esse horário já está com %s." % dono
+    return t.isoformat(timespec="seconds"), ""
+
+def gravar_evento(tipo, rid, programar_para=None, comentario="", pasta=None):
+    """Acrescenta uma linha em pipeline/eventos.jsonl. Falha aqui nunca derruba a ação: só vai para o log."""
+    try:
+        os.makedirs(os.path.dirname(EVENTOS), exist_ok=True)
+        linha = {"em": agora_local().isoformat(timespec="seconds"), "tipo": tipo, "id": rid, "programar_para": programar_para,
+                 "comentario": comentario, "pasta": rel(pasta or pasta_reel(rid))}
+        with TRAVA, open(EVENTOS, "a", encoding="utf-8") as f: f.write(json.dumps(linha, ensure_ascii=False) + "\n")
+    except Exception as x: log(f"{rid}: não consegui gravar o evento {tipo} em eventos.jsonl: {x}")
+
+def horario_do_card(pasta, r):
+    """{"quando", "confirmado"} do card aprovado (kanban e single), ou None. Ordem: confirmação do mLabs, job-teste-ig.json, programar_para.
+    agendamento.json só confirma se for do mesmo horário ou gravado depois do pedido atual: um agendamento antigo não conta."""
+    teste = r.get("etapa") == "teste_ig"
+    j = (ler_json_pasta(pasta, JOB_TESTE_IG) if teste else None) or {}
+    if j.get("status") == "cancelado": j = {}
+    alvo = j.get("data_hora") or (ap_do_card(pasta, r.get("etapa")) or {}).get("programar_para") or r.get("programar_para")
+    a = _agend_raw(pasta) or {}; t = ler_quando(a.get("quando"))
+    if t and str(a.get("status") or "agendado") in ("agendado", "publicado"):
+        feito, pedido = ler_quando(a.get("agendado_em")), ler_quando(j.get("pedido_em"))
+        if chave_slot(t) == chave_slot(ler_quando(alvo)) or (feito and pedido and feito >= pedido): return {"quando": a["quando"], "confirmado": True}
+    if j.get("status") in ("agendado", "pronto") and alvo: return {"quando": alvo, "confirmado": True}
+    lido = (ler_json_pasta(pasta, TESTE_IG) if teste else None) or {}
+    q = lido.get("publicado_em") or (alvo if lido.get("post_id") else None)
+    if ler_quando(q): return {"quando": q, "confirmado": True}
+    return {"quando": alvo, "confirmado": False} if ler_quando(alvo) else None
+
+def garantir_horario(rid, r):
+    """Card em Reel de Teste nunca fica sem data: atribui o próximo horário livre. True quando mudou producao.js (chamar gravar)."""
+    pasta = pasta_reel(rid)
+    if r.get("etapa") != "teste_ig" or horario_do_card(pasta, r): return False
+    q = (horarios_livres(1, rid) or [None])[0]
+    if not q: return False
+    j = ler_json_pasta(pasta, JOB_TESTE_IG); ap = ler_json_pasta(pasta, APROVACAO_FINAL); estado = False
+    try:
+        if ap: escrever_json(os.path.join(pasta, APROVACAO_FINAL), {**ap, "programar_para": q})
+        if j and j.get("status") != "cancelado": j.update(data_hora=q, atualizado_em=agora()); escrever_json(os.path.join(pasta, JOB_TESTE_IG), j)
+        elif not ap: r["programar_para"] = q; estado = True     # sem aprovação nem pedido: guarda no estado (não inventa aprovação)
+    except OSError as x: log(f"{rid}: não consegui gravar o horário: {x}", uma_vez=True); return False
+    log(f"{rid}: estava em Reel de Teste sem data; horário {q} atribuído.")
+    return estado
+
+def programacao(rid, pasta, r):
+    """Linha da single: o que já está pronto e quando sai. None fora de Conteúdo Site -> Reel de Teste."""
+    etapa = r.get("etapa")
+    if etapa not in ETAPAS_APROVADO: return None
+    url = ler_site(pasta); pagina = etapa == "teste_ig" or bool(url and url_responde(url))
+    ap = ap_do_card(pasta, etapa)
+    if etapa == "aprovacao" and not ap:
+        return {"proximo": (horarios_livres(1, rid) or [None])[0], "aprovado": False, "pagina": pagina, "dm": automacao_estado(pasta) == "ativo", "programado": False}
+    h = horario_do_card(pasta, r) or {}; quando = h.get("quando"); prog = bool(h.get("confirmado"))
+    t = ler_quando(quando); perdeu = bool(t and not prog and t - agora_local() <= datetime.timedelta(minutes=FOLGA_MIN))
+    j = ler_json_pasta(pasta, JOB_TESTE_IG) if etapa == "teste_ig" else None
+    pode = bool(ap) and not prog and (perdeu or (j or {}).get("status") != "fazendo")
+    return {"quando": quando, "aprovado": bool(ap), "pagina": pagina, "dm": automacao_estado(pasta) == "ativo", "programado": prog, "perdeu": perdeu,
+            "pode_trocar": pode, "livres": horarios_livres(12, rid) if pode else [],
+            "erro": "O mLabs não conseguiu programar: " + str(j.get("mensagem") or "sem mensagem") if j and j.get("status") == "erro" else ""}
+
 def criar_job_teste_ig(rid, pasta, post, r, chk):
     """Depois do "sim" do autor (arrastar de Aprovação para Teste Instagram): pedido de postagem de TESTE só no Instagram Reels.
     Não vai para TikTok nem Shorts. O painel não chama o mLabs; a sessão de agendamento lê este arquivo."""
     em = agora(); leg = legenda_do_card(post, pasta); site = site_do_post(pasta) or {}
-    escrever_json(os.path.join(pasta, APROVACAO_FINAL), {"aprovado_por": "autor (painel)", "em": em, "para": "teste_instagram"})
+    ap = aprovacao_valida(pasta)
+    if not ap: raise OSError("sem aprovação do autor para este vídeo")
+    ap = {**ap, "para": "teste_instagram"}            # "em" (quando o autor aprovou) não muda
+    quando = ap.get("programar_para") or r.get("programar_para")
+    if quando and not validar_horario(quando, rid)[0]:      # o horário reservado passou ou foi ocupado: próximo livre
+        quando = ap["programar_para"] = (horarios_livres(1, rid) or [None])[0]
+    if not quando:                                  # sem horário escolhido: vale o do planejamento se ainda servir, senão o próximo livre
+        quando = validar_horario(data_hora_prevista(post), rid)[0]
+        if not quando: quando = ap["programar_para"] = (horarios_livres(1, rid) or [None])[0]
+    escrever_json(os.path.join(pasta, APROVACAO_FINAL), ap)
     job = {"reel": rid, "etapa": "teste_ig", "status": "pendente", "mensagem": "", "pedido_em": em, "atualizado_em": em,
-           "aprovado_por": "autor (painel)", "canais": ["instagram_reels"], "data_hora": data_hora_prevista(post),
+           "aprovado_por": "autor (painel)", "canais": ["instagram_reels"], "data_hora": quando,
            "entrada": {"video": {"instagram_reels": VIDEO_POSTAR}, "capa": "capa.png", "legenda": leg, "palavra": post.get("palavra", ""),
                        "site_url": site.get("url", ""), "automacao_estado": automacao_estado(pasta), "roteiro": "roteiro.md",
                        "roteiro_completo": post.get("roteiro", ""), "instagram": {"reel_de_teste": "preferir trialReels (mLabs); se recusar, post normal no Instagram", "rotulo_ia": True},
@@ -1332,12 +1507,14 @@ def criar_job_teste_ig(rid, pasta, post, r, chk):
                        "checklist": [{"id": i["id"], "ok": i["ok"], "motivo": i["motivo"]} for i in chk["itens"]]},
            "saida": TESTE_IG, "contrato": "Reels/pipeline/TESTE-INSTAGRAM.md"}
     escrever_json(os.path.join(pasta, JOB_TESTE_IG), job)
+    gravar_evento("pronto_para_agendar", rid, job["data_hora"], "", pasta)
     return job
 
 def criar_job_agendamento(rid, pasta, post, r, chk):
     """Depois de o autor PROMOVER o vencedor do Reel de Teste: pedido para a sessão do mLabs postar no Instagram (feed), TikTok e YouTube Shorts."""
     em = agora(); leg = legenda_do_card(post, pasta); site = site_do_post(pasta) or {}
-    escrever_json(os.path.join(pasta, APROVACAO_FINAL), {"aprovado_por": "autor (painel)", "em": em})
+    _ap = ler_json_pasta(pasta, APROVACAO_FINAL) or {}
+    escrever_json(os.path.join(pasta, APROVACAO_FINAL), {**_ap, "aprovado_por": "autor (painel)", "em": _ap.get("em") or em})
     job = {"reel": rid, "etapa": "agendamento", "status": "pendente", "mensagem": "", "pedido_em": em, "atualizado_em": em,
            "aprovado_por": "autor (painel)", "canais": [k for k, _ in CANAIS_PREVISTOS], "data_hora": data_hora_prevista(post),
            "entrada": {"video": {"instagram_reels": VIDEO_POSTAR, "tiktok_business": VIDEO_POSTAR, "youtube_shorts": VIDEO_POSTAR}, "capa": "capa.png", "legenda": leg, "palavra": post.get("palavra", ""),
@@ -1350,10 +1527,11 @@ def criar_job_agendamento(rid, pasta, post, r, chk):
 
 def avancar_reel(d, rid, r, p=None):
     """Reels andam sozinhos só onde não precisa do autor (12 colunas, 20/12/2026):
-      5 Capa                -> 6 Aprovação     : job de capa pronto (PROXIMA)
-      6 Aprovação           -> 7 Conteúdo Site : SÓ o autor (arrastar ou Aprovar); o /mover valida e grava aprovacao-final.json
-      7 Conteúdo Site       -> 8 Automação     : site.json com "url" que responde
-      8 Automação           -> 9 Reel de Teste : automação ATIVA (publicada e testada) + card aprovado e completo; grava job-teste-ig.json (só Instagram)
+      5 Capa                -> 6 Conteúdo Site : job de capa pronto (PROXIMA)
+      6 Conteúdo Site       -> 7 Automação     : site.json com "url" que responde
+      7 Automação           -> 8 Aprovação     : automação ATIVA (publicada e testada) e arquivos completos; não grava job-teste-ig.json.
+                                                 Se já houver aprovação do autor mais recente que o final.mp4, vai direto para 9 Reel de Teste.
+      8 Aprovação           -> 9 Reel de Teste : SÓ o autor (Aprovar ou arrastar); grava aprovacao-final.json + job-teste-ig.json (só Instagram)
       9 Reel de Teste       -> 10 Reprovados   : veredicto "morto" (skip > 75) em teste-ig.json; com variacoes/ só se TODAS morrerem; o autor também pode arrastar
       9 Reel de Teste       -> 11 Promovidos   : SÓ o autor, no botão Promover (POST /promover): grava promocao.json + job-agendamento.json (IG feed, TikTok, Shorts)
       11 Promovidos         -> 12 Publicados   : publicado.json (rotina diária)
@@ -1365,7 +1543,7 @@ def avancar_reel(d, rid, r, p=None):
     if time.time() - r.get("entrou_em_ts", 0) < ESPERA_DESFAZER: return True      # janela do "Desfazer"
     pasta = pasta_reel(rid); pub = None; extra = None
     if ce == "conteudo":
-        if (r.get("devolvido") or {}).get("etapa") == "conteudo": return False   # devolvido pelo autor para cá: só anda quando ele arrastar
+        if devolvido_preso(r, "conteudo", pasta, SAIDA["conteudo"]): return False   # voltado/devolvido pelo autor para cá
         url = ler_site(pasta)
         if not url: return False
         resp = url_responde(url)
@@ -1374,11 +1552,11 @@ def avancar_reel(d, rid, r, p=None):
         prox, motivo = "automacao", f"conteúdo pronto ({url} respondeu)"
     elif ce == "automacao":
         if not p or "teste_ig" not in cols(rid): return False
-        if (r.get("devolvido") or {}).get("etapa") == "automacao": return False   # o autor devolveu o card para cá: só volta a andar quando ele arrastar
+        if devolvido_preso(r, "automacao", pasta, AUTOMACAO_SAIDA): return False   # voltado/devolvido pelo autor para cá
         if automacao_estado(pasta) != "ativo": return False       # precisa estar publicada (ativa) e testada
-        if not ler_json_pasta(pasta, APROVACAO_FINAL): return False   # sem aprovação do autor na etapa 6 não há teste
         if [a for a in arquivos_aprovacao(rid, pasta, p, r) if not a["ok"]]: return False   # fica em Automação; o painel mostra o que falta
-        prox, motivo, extra = "teste_ig", "automação ativa e card aprovado", "teste"
+        if aprovacao_valida(pasta): prox, motivo, extra = "teste_ig", "automação ativa e vídeo já aprovado pelo autor", "teste"
+        else: prox, motivo = "aprovacao", "automação ativa; falta só a aprovação do autor"
     elif ce == "teste_ig":
         if "reprovado" not in cols(rid): return False
         vs = ler_variacoes(pasta)                                  # com variações, o card só reprova quando TODAS (original + G1..G5) morreram
@@ -1540,9 +1718,8 @@ def api():
         r["alerta"] = alerta_pasta(r["id"]) if r.get("tem_pasta") else ""
         if r.get("esteira") == "reels":                                       # Aprovação (12/12): o que falta, estado do agendamento e devolução
             _pa = pasta_reel(r["id"]); r["aprovacao_falta"] = []; r["aprovacao_resumo"] = None
-            if r["etapa"] == "automacao":                                      # o que falta para entrar em Reel de Teste
+            if r["etapa"] == "automacao":                                      # o que falta para entrar em Aprovação
                 r["aprovacao_falta"] = [f"{a['nome']}: {a['motivo']}" for a in arquivos_aprovacao(r["id"], _pa, r, r) if not a["ok"]]
-                if not ler_json_pasta(_pa, APROVACAO_FINAL): r["aprovacao_falta"].append("Aprovação: o autor ainda não aprovou")
                 if automacao_estado(_pa) != "ativo": r["aprovacao_falta"].append("Automação: o fluxo precisa estar ativo (publicado e testado)")
             if r["etapa"] == "aprovacao":
                 _ck = checklist_aprovacao(r["id"], _pa, r, r); r["aprovacao_resumo"] = {"ok": _ck["ok"], "faltam": _ck["faltam"], "pendentes": sum(1 for i in _ck["itens"] if i["ok"] is None)}
@@ -1555,6 +1732,7 @@ def api():
             if r["teste_ig"] is not None and linha_corte() is not None:
                 r["teste_ig"].update(linha_corte=linha_corte(), views=_metricas_de(_t)["views"])
             r["job_teste_ig"] = {k: _jt.get(k) for k in ("status", "mensagem", "pedido_em", "atualizado_em")} if _jt else None
+            r["horario"] = horario_do_card(_pa, r) if r["etapa"] in ETAPAS_APROVADO else None
             r["variacoes"] = ler_variacoes(_pa) if r["etapa"] in ("teste_ig", "reprovado", "promovido", "agendado", "publicado") else []   # variações de gancho vivem dentro do card
             r["variacoes_resumo"] = variacoes_resumo(r["variacoes"])
             if r["variacoes_resumo"] and r["teste_ig"] is not None:   # o veredicto do card olha as variações; o da original fica à parte
@@ -1568,7 +1746,7 @@ def api():
                       "colunas": e["esteiras"]["carrosseis"]["colunas"], "em_espera": []},
                      {"id": "linkedin", "nome": e["esteiras"]["linkedin"].get("nome", "LinkedIn"), "pasta": os.path.basename(LINKEDIN),
                       "colunas": e["esteiras"]["linkedin"]["colunas"], "em_espera": [], "manual": True}]
-    d["em_espera"] = list(EM_ESPERA); d["slots_dia"] = c.get("slots_dia", []); d["slots_periodo"] = c.get("slots_periodo")
+    d["em_espera"] = list(EM_ESPERA); d["slots_dia"] = c.get("slots_dia", []); d["slots_reels"] = [{"formato": "Reel", "hora": "%02d:00" % h} for h in GRADE_HORAS]; d["slots_periodo"] = c.get("slots_periodo")
     return d
 
 # ---------------------------------------------------------------- Estratégia do LinkedIn (só leitura do .md) e aprovação dela
@@ -1988,7 +2166,7 @@ def _aba_v2(aid, nome_pad, fmt_pad, numeros, posts, por_id, dados, avisos):
                 r, sep, v = l.strip()[2:].partition(":")
                 if sep: campos[_norm(r)] = v.strip()
     aba["pauta"] = _pauta_v2(fmt, campos.get("FONTE", "cards"), campos.get("SECAO") or campos.get("SEÇÃO"), posts, por_id, dados, aviso)
-    aba["pauta"]["pendencias"] = campos.get("PENDENCIAS DO JOAO", "")
+    aba["pauta"]["pendencias"] = next((v for k, v in campos.items() if k.startswith("PENDENCIAS")), "")
     return aba
 
 def planejamento_v2_json():
@@ -2083,7 +2261,10 @@ def previa_dados(rid):
     except OSError: pass
     _mr = midia_do_reel(rid)                  # autor: o vídeo final pode ser "10 - Vídeo Editado.mp4" (nome legado)
     ap = aprovacao_dados(rid, post, r, pasta) if (post.get("formato", "Reel") == "Reel" and "aprovacao" in cols(rid)) else None
-    return {"id": rid, "aprovacao_painel": ap, "formato": post.get("formato", "Reel"), "palavra": post.get("palavra", ""), "titulo": post.get("titulo") or post.get("gancho") or "",
+    prog = None
+    if ap:
+        with TRAVA: ler_estado(); prog = programacao(rid, pasta, r)
+    return {"id": rid, "programacao": prog, "aprovacao_painel": ap, "formato": post.get("formato", "Reel"), "palavra": post.get("palavra", ""), "titulo": post.get("titulo") or post.get("gancho") or "",
             "conta": c.get("conta", HANDLE), "data": post.get("data", ""), "etapa": r.get("etapa", "roteiro"),
             "etapa_nome": cols(rid).get(r.get("etapa", "roteiro"), ""), "slides": slides, "final": _mr.get("final"), "capa": _mr.get("capa"),
             "legenda": leg, "alt_text": alt, "aprovacao": ler_aprovacao(pasta), "agendamento": ler_agendamento(pasta),
@@ -2548,22 +2729,57 @@ class H(http.server.BaseHTTPRequestHandler):
             post_c = ler_conteudo(); post = next((x for x in post_c["posts"] if x["id"] == rid), None)   # conteúdo: só leitura
             if not post: return self.send_error(404)
             d = ler_estado(); r = item(d, rid)                                           # estado: o que é gravado
-            if u.path in ("/mover", "/refazer", "/publicar") and post.get("bloqueio") and (u.path != "/mover" or q.get("etapa", [""])[0] not in ("roteiro", ARQUIVADO)):
+            if u.path in ("/mover", "/aprovar", "/refazer", "/publicar") and post.get("bloqueio") and (u.path != "/mover" or q.get("etapa", [""])[0] not in ("roteiro", ARQUIVADO)):
                 return self.json({"ok": False, "erro": "Este post está bloqueado: " + post["bloqueio"].rstrip(".") + ("" if post["bloqueio"].rstrip().endswith("?") else ".")}, 409)
-            if u.path == "/mover":
-                etapa = q.get("etapa", [""])[0]; de = r["etapa"]
+            programar = None                                  # só o /aprovar preenche; arrastar segue sem horário
+            if u.path in ("/aprovar", "/horario"):
+                try:
+                    n = int(self.headers.get("Content-Length") or 0)
+                    corpo = json.loads(self.rfile.read(min(n, 65536)).decode("utf-8") or "{}") if n else {}
+                    pedido = str(corpo.get("programar_para") or "").strip()
+                except (ValueError, UnicodeDecodeError, AttributeError): return self.json({"ok": False, "erro": "Pedido inválido"}, 400)
+                if est(rid) != "reels": return self.json({"ok": False, "erro": "Só Reels têm horário de teste"}, 409)
+                ap = ap_do_card(pasta_reel(rid), r["etapa"])
+                if u.path == "/aprovar":
+                    if r["etapa"] in ETAPAS_APROVADO and r["etapa"] != "aprovacao" and (ap or {}).get("programar_para"):   # clique repetido: devolve o mesmo horário
+                        return self.json({"ok": True, "ja": True, "etapa": r["etapa"], "programar_para": ap["programar_para"]})
+                    if r["etapa"] != "aprovacao": return self.json({"ok": False, "erro": "Este card não está em Aprovação"}, 409)
+                else:
+                    if r["etapa"] not in ETAPAS_APROVADO or not ap: return self.json({"ok": False, "erro": "Só dá para trocar o horário de um Reel aprovado e ainda não postado"}, 409)
+                    if not pedido: return self.json({"ok": False, "erro": "Escolha o horário"}, 400)
+                if pedido: programar, erro = validar_horario(pedido, rid)
+                else: programar, erro = (horarios_livres(1, rid) or [""])[0], "Não há horário livre na grade."   # escolhido e gravado sob a mesma TRAVA
+                if not programar: return self.json({"ok": False, "erro": erro}, 400)
+            if u.path == "/horario":
+                pst = pasta_reel(rid); j = ler_json_pasta(pst, JOB_TESTE_IG) if r["etapa"] == "teste_ig" else None
+                h = horario_do_card(pst, r) or {}; t = ler_quando(h.get("quando"))
+                if h.get("confirmado"): return self.json({"ok": False, "erro": "O mLabs já programou este Reel."}, 409)
+                if j and j.get("status") == "fazendo" and not (t and t - agora_local() <= datetime.timedelta(minutes=FOLGA_MIN)):
+                    return self.json({"ok": False, "erro": "O mLabs está programando agora. Tente daqui a pouco."}, 409)
+                try:
+                    escrever_json(os.path.join(pst, APROVACAO_FINAL), {**ap, "programar_para": programar})
+                    if j:
+                        j.update(data_hora=programar, status="pendente", mensagem="", atualizado_em=agora())
+                        escrever_json(os.path.join(pst, JOB_TESTE_IG), j)
+                except OSError as x:
+                    log(f"{rid}: não consegui trocar o horário: {x}"); return self.json({"ok": False, "erro": f"Não consegui gravar o horário: {x}"}, 500)
+                log(f"{rid}: horário trocado pelo autor para {programar}.")
+                gravar_evento("pronto_para_agendar" if j else "aprovado", rid, programar, "horário trocado", pst)
+                return self.json({"ok": True, "programar_para": programar})
+            if u.path in ("/mover", "/aprovar"):
+                etapa = "teste_ig" if programar else q.get("etapa", [""])[0]; de = r["etapa"]
                 if etapa not in cols(rid): return self.send_error(400)
                 if etapa == de: return self.json({"ok": True, "de": de, "etapa": etapa})
                 ordem = ordem_logica(rid)
                 if etapa == "promovido" and de != "publicado":
                     return self.json({"ok": False, "erro": "Para promover use o botão Promover (POST /promover): ele registra a promoção do vencedor. Nada é postado."}, 409)
                 via_teste = False
-                if etapa == "teste_ig" and not eh_carrossel(rid):
+                if etapa == "teste_ig" and not eh_carrossel(rid) and de != "aprovacao":   # de Aprovação: é a aprovação do autor, conferida abaixo
                     if de not in ("automacao", "reprovado"):
-                        return self.json({"ok": False, "erro": f"Só entra em {cols(rid)['teste_ig']} um post que passou por {cols(rid)['aprovacao']}, {cols(rid)['conteudo']} e {cols(rid)['automacao']} (a automação precisa estar ativa)."}, 409)
+                        return self.json({"ok": False, "erro": f"Só entra em {cols(rid)['teste_ig']} um post que passou por {cols(rid)['conteudo']}, {cols(rid)['automacao']} e {cols(rid)['aprovacao']}."}, 409)
                     if de == "automacao":
                         pst = pasta_reel(rid); falta = [f"{a['nome']}: {a['motivo']}" for a in arquivos_aprovacao(rid, pst, post, r) if not a["ok"]]
-                        if not ler_json_pasta(pst, APROVACAO_FINAL): falta.append("Aprovação: o autor ainda não aprovou (arraste o card pela etapa Aprovação)")
+                        if not aprovacao_valida(pst): falta.append("Aprovação: o autor ainda não aprovou este vídeo (o card passa pela Aprovação)")
                         if automacao_estado(pst) != "ativo": falta.append("Automação: o fluxo precisa estar ativo (publicado e testado)")
                         if falta: return self.json({"ok": False, "erro": "Falta para o Reel de Teste: " + "; ".join(falta), "faltam": falta}, 400)
                         via_teste = True
@@ -2577,13 +2793,15 @@ class H(http.server.BaseHTTPRequestHandler):
                 via_aprovacao = False; chk = None
                 if etapa == "aprovacao" and not eh_carrossel(rid) and ordem.index(de) < ordem.index("capa"):
                     return self.json({"ok": False, "erro": f"Só entra em {cols(rid)['aprovacao']} um post que já passou por {cols(rid)['capa']}."}, 409)
-                if de == "aprovacao" and not eh_carrossel(rid) and ordem.index(etapa) > ordem.index("aprovacao"):   # APROVAÇÃO DO JOÃO (etapa 6): vídeo final + capa; vale só para Conteúdo Site
-                    if etapa != "conteudo":
-                        return self.json({"ok": False, "erro": f"Depois da {cols(rid)['aprovacao']} o card vai para {cols(rid)['conteudo']}."}, 409)
+                if de == "aprovacao" and not eh_carrossel(rid) and ordem.index(etapa) > ordem.index("aprovacao"):   # aprovação do autor: só daqui para Reel de Teste
+                    if etapa != "teste_ig":
+                        return self.json({"ok": False, "erro": f"Depois da {cols(rid)['aprovacao']} o card vai para {cols(rid)['teste_ig']}."}, 409)
                     via_aprovacao = True; pst = pasta_reel(rid)
-                    chk = checklist_aprovacao(rid, pst, post, r)
+                    chk = checklist_aprovacao(rid, pst, post, r, agora_url=True)
                     if not chk["ok"]:
                         return self.json({"ok": False, "erro": "Não dá para aprovar. Falta: " + "; ".join(chk["faltam"]), "faltam": chk["faltam"]}, 400)
+                    if not programar: programar = (horarios_livres(1, rid) or [None])[0]   # arrastar também reserva o horário
+                    if not programar: return self.json({"ok": False, "erro": "Não há horário livre na grade."}, 400)
                 if de == "roteiro" and etapa != ARQUIVADO:
                     # Aprovar o roteiro (botão ou arrastar) sempre começa a esteira pelo áudio.
                     if etapa in EM_ESPERA and not eh_carrossel(rid): return self.json({"ok": False, "erro": f"Aprove o roteiro: o card desce sozinho até {cols(rid)[portao(rid)]}."}, 409)
@@ -2608,17 +2826,24 @@ class H(http.server.BaseHTTPRequestHandler):
                 r["entrou_em_ts"] = time.time()                             # o job só é gravado depois do "Desfazer"
                 if not voltando: r.pop("devolvido", None)                   # arrastar para a frente à mão libera o avanço automático
                 elif de in ("aprovacao", "automacao", "teste_ig"): r["devolvido"] = {"etapa": etapa, "nota": "", "em": agora()}   # voltar à mão: não bate de volta sozinho
+                desfaz = (voltando and est(rid) == "reels" and "aprovacao" in ordem and ordem.index(de) >= ordem.index("aprovacao")
+                          and ordem.index(etapa) < ordem.index("teste_ig"))
                 ok, erro = trocar_etapa(d, rid, r, etapa)                   # move a pasta e grava producao.js
                 if not ok: return self.json({"ok": False, "erro": erro}, 409)
-                if via_aprovacao:                                           # a pasta já está em Conteúdo Site: registra a aprovação do autor
+                if desfaz: revogar_aprovacao(rid, r, pasta_reel(rid), f"o autor voltou o card para {cols(rid)[etapa]}"); gravar(d)
+                if via_aprovacao:                                           # a pasta já está em Reel de Teste: registra a aprovação do autor e o pedido de teste
                     pst = pasta_reel(rid)
                     try:
-                        escrever_json(os.path.join(pst, APROVACAO_FINAL), {"aprovado_por": "autor (painel)", "em": agora(), "para": "conteudo_site"})
+                        escrever_json(os.path.join(pst, APROVACAO_FINAL), {"aprovado_por": "autor (painel)", "em": agora(), "para": "teste_instagram", "programar_para": programar})
                         escrever_json(os.path.join(pst, APROVACAO), {"status": "aprovado", "comentario": "", "quando": datetime.datetime.now().astimezone().isoformat(timespec="seconds"), "etapa": "aprovacao"})
-                        log(f"{rid}: APROVADO pelo autor no painel. Card de {cols(rid)['aprovacao']} para {cols(rid)['conteudo']}; aprovacao-final.json gravado.")
+                        criar_job_teste_ig(rid, pst, post, r, checklist_aprovacao(rid, pst, post, r, fase="teste"))
                     except OSError as x:
-                        log(f"{rid}: card movido para Conteúdo Site, mas não consegui gravar aprovacao-final.json: {x}")
-                        return self.json({"ok": False, "erro": f"O card foi para Conteúdo Site, mas não consegui gravar a aprovação: {x}"}, 500)
+                        log(f"{rid}: não consegui gravar a aprovação/pedido de teste: {x}")
+                        revogar_aprovacao(rid, r, pst, "falha ao gravar a aprovação"); trocar_etapa(d, rid, r, "aprovacao")
+                        return self.json({"ok": False, "erro": f"Não consegui gravar a aprovação; o card voltou para a Aprovação: {x}"}, 500)
+                    r.pop("devolvido", None); gravar(d)
+                    log(f"{rid}: APROVADO pelo autor no painel. Card de {cols(rid)['aprovacao']} para {cols(rid)['teste_ig']}, previsto {programar}.")
+                    gravar_evento("aprovado", rid, programar, "", pst)
                 if via_teste:                                               # a pasta já está em Reel de Teste: grava o pedido lá (só Instagram)
                     pst = pasta_reel(rid)
                     try: criar_job_teste_ig(rid, pst, post, r, checklist_aprovacao(rid, pst, post, r, fase="teste")); log(f"{rid}: job-teste-ig.json gravado (pendente; só Instagram).")
@@ -2629,7 +2854,9 @@ class H(http.server.BaseHTTPRequestHandler):
                         if ce in ordem and ordem.index(ce) > ordem.index(etapa):
                             cancelar_job(rid, et, f"Cancelado pelo painel: o card voltou para {cols(rid)[etapa]}.")
                 cancelar_orfaos(d)
+                if etapa == "teste_ig" and not eh_carrossel(rid) and garantir_horario(rid, r): gravar(d)
                 resp = {"ok": True, "de": de, "etapa": etapa}
+                if programar: resp["programar_para"] = programar
                 if fila_antes is not None:                                  # saiu da Aprovação: já diz qual é o próximo da fila (a tela abre direto nele)
                     fila_dep = fila_aprovacao(post_c, d); resp["fila"] = fila_dep; resp["proximo"] = proximo_da_fila(fila_antes, fila_dep, rid)
                 return self.json(resp)
@@ -2720,6 +2947,7 @@ class H(http.server.BaseHTTPRequestHandler):
                     escrever_json(os.path.join(pst, DEVOLUCAO), {"de": "aprovacao", "para": para, "nota": nota, "em": em, "historico": hist})
                     escrever_json(os.path.join(pst, APROVACAO), {"status": "ajuste", "comentario": nota, "quando": em, "etapa": "aprovacao", "devolvido_para": para})
                 except OSError as x: log(f"{rid}: devolvido, mas não consegui gravar devolucao.json: {x}")
+                gravar_evento("ajuste", rid, None, nota, pst)
                 log(f"{rid}: DEVOLVIDO pelo autor de {cols(rid)['aprovacao']} para {cols(rid)[para]}: {nota[:120]}")
                 cancelar_orfaos(d)
                 fila_dep = fila_aprovacao(post_c, d)
@@ -2735,7 +2963,9 @@ class H(http.server.BaseHTTPRequestHandler):
                 pasta = pasta_reel(rid)
                 if not os.path.isdir(pasta): return self.json({"ok": False, "erro": "A pasta do post não existe ainda"}, 409)
                 a = {"status": status, "comentario": com, "quando": datetime.datetime.now().astimezone().isoformat(timespec="seconds"), "etapa": r["etapa"]}
-                escrever_json(os.path.join(pasta, APROVACAO), a); log(f"{rid}: prévia {status}" + (f" ({com[:80]})" if com else ""))
+                escrever_json(os.path.join(pasta, APROVACAO), a)
+                if status == "ajuste": gravar_evento("ajuste", rid, None, com, pasta)
+                log(f"{rid}: prévia {status}" + (f" ({com[:80]})" if com else ""))
                 return self.json({"ok": True, "aprovacao": a})
             if u.path == "/refazer":                       # "Tentar de novo" / "Gerar de novo": só por clique
                 etapa = q.get("etapa", [r["etapa"]])[0]; je = jstage(rid, etapa)

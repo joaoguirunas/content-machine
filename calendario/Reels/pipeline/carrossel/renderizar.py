@@ -183,7 +183,7 @@ def validar_cenas(cenas, dados):
         if not foto_real and not (im.get("prompt") or "").strip():
             erros.append(f"cenas.json item {k}: falta 'prompt' (ou 'origem', se for foto real)")
         texto = ((im.get("prompt") or "") + " " + (cenas.get("prompt_padrao") or "")).lower()
-        # o azul é o destaque da marca do autor (#2D8FE5): luz azul forte na foto vira um 2º destaque que a auditoria não mede (regra de 26/11/2026)
+        # o azul é o destaque da marca: luz azul forte na foto vira um 2º destaque que a auditoria não mede
         if not foto_real and not re.search(r"\bno (strong |bright |saturated |electric |vivid )?(blue|cyan)|\bsem (luz )?azul", texto):
             avisos.append(f"cenas.json item {k}: o prompt não proíbe luz azul forte na foto (ex.: 'NO strong blue light')")
         if arq in pedidas and im.get("slide") not in (None, pedidas[arq]):

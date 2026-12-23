@@ -171,6 +171,28 @@
           "type": "boolean",
           "description": "Espaçado ao longo do dia."
         },
+        "horas": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 23
+          },
+          "default": [
+            9,
+            13,
+            18
+          ],
+          "description": "Grade do dia: horas cheias em que o painel pode reservar um Reel de Teste ao aprovar."
+        },
+        "fuso_horas": {
+          "type": "number",
+          "minimum": -12,
+          "maximum": 14,
+          "default": -3,
+          "description": "Diferença para UTC, em horas. Não acompanha horário de verão."
+        },
         "linha_corte_views": {
           "type": "integer",
           "minimum": 0,

@@ -384,7 +384,7 @@
     return '<section class="ab-sec" id="s-hist"><h2>Histórico</h2><p class="ab-sub">Material de fases anteriores, guardado só para consulta. Não faz parte do fluxo vigente.</p>' +
       '<details class="ab-det" data-hist><summary>' + esc(K.subst(H.titulo)) + '</summary><div class="ab-det-c"><p class="ab-sub">' + esc(K.subst(H.resumo)) + '</p><div class="ab-tabela" data-vivo="hist"></div>' +
       '<div class="ab-dois"><div><h3>Gates do lote</h3>' + K.lista(H.gates || []) + "</div><div><h3>Regras de leitura do lote</h3>" + K.lista(H.regras || []) + "</div></div>" +
-      (s.length ? '<h3>Sessões em 20/12/2026 (' + esc((H.sessoes_20_12 || {}).atualizado || "") + ')</h3><div class="ab-tabela"><table style="min-width:560px"><thead><tr><th>Sessão</th><th>Etapa</th><th>O que fazia</th></tr></thead><tbody>' + s.map(function (x) { return '<tr><td class="n">' + esc(x.s) + '</td><td class="q">' + esc(x.e) + "</td><td>" + esc(x.f) + "</td></tr>"; }).join("") + "</tbody></table></div>" : "") + "</div></details></section>";
+      (s.length ? '<h3>Sessões (' + esc((H.sessoes_20_12 || {}).atualizado || "") + ')</h3><div class="ab-tabela"><table style="min-width:560px"><thead><tr><th>Sessão</th><th>Etapa</th><th>O que fazia</th></tr></thead><tbody>' + s.map(function (x) { return '<tr><td class="n">' + esc(x.s) + '</td><td class="q">' + esc(x.e) + "</td><td>" + esc(x.f) + "</td></tr>"; }).join("") + "</tbody></table></div>" : "") + "</div></details></section>";
   }
 
   function montar() {
